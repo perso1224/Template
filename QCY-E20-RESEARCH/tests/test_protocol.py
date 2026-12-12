@@ -178,3 +178,29 @@ def test_e20_parametric_eq_answer_u2():
     assert eq["index"] == 9 and eq["master_db"] == 0 and eq["slots"] == 2
     assert eq["bands"][0] == {"hz": 500, "gain_db": 1.0, "q": 1.0, "type": 1}
     assert eq["bands"][1] == {"hz": 2200, "gain_db": 1.0, "q": 1.0, "type": 1}
+
+
+HEAVY_BASS_ANSWER = ("FEDC BA00 FF00 4D00 0922 4903 18FC 1400 D4FE 3C00 0237 0058 0232 0002 D700 E0FC 5000 0238 0240 "
+                     "FC32 0002 2D06 38FF 6400 02B1 09F4 0182 0002 D011 2C01 6400 0201 18DA FD4A 0102 C422 9001 9600 "
+                     "035F 5400 0046 0002 EF")
+HEAVY_BASS_PANEL = [(20, -3.0, 0.6, 2), (55, 6.0, 0.5, 2), (215, -8.0, 0.8, 2), (568, -9.6, 0.5, 2), (1581, -2.0, 1.0, 2),
+                    (2481, 5.0, 1.3, 2), (4560, 3.0, 1.0, 2), (6145, -5.5, 3.3, 2), (8900, 4.0, 1.5, 3), (21599, 0.0, 0.7, 2)]
+
+
+def test_heavy_bass_answer_equals_panel_preset_and_builder_roundtrips():
+    # Observed 2026-12-12 23:45 after selecting Heavy Bass in the QCY app (PKT-0016); panel: PairFree devices.json id 3.
+    (f,) = pd.parse_frames(pd.parse_hex(HEAVY_BASS_ANSWER))[0]
+    value = pd.parse_qcy_items(f.payload)[0][0][1]
+    eq = pd.parse_parametric_eq(value)
+    assert eq["index"] == 3 and eq["master_db"] == -10.0 and eq["slots"] == 10
+    assert [(b["hz"], b["gain_db"], b["q"], b["type"]) for b in eq["bands"]] == HEAVY_BASS_PANEL
+    assert pd.build_parametric_eq(3, -10.0, HEAVY_BASS_PANEL) == value
+    frame = pd.eq_write_frame(0x0A, 3, -10.0, HEAVY_BASS_PANEL)
+    assert pd.classify_safety(frame)["level"] == "setting_write"
+
+
+def test_eq_builder_pads_and_rejects_unsafe():
+    v = pd.build_parametric_eq(255, -6, [(100, 3, 0.7, 2)], slots=3)
+    assert len(v) == 3 + 3 * 7 and v[-1] == 0xFF
+    with pytest.raises(ValueError):
+        pd.build_parametric_eq(255, 0, [(100, 20, 0.7, 2)])

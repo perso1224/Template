@@ -261,6 +261,28 @@ def parse_parametric_eq(v: bytes, typed: bool = True) -> dict | None:
     return {"index": v[0], "master_db": s16(1) / 100, "slots": len(bands), "bands": bands}
 
 
+def build_parametric_eq(index: int, master_db: float, bands: list[tuple[float, float, float, int]],
+                        slots: int = 10) -> bytes:
+    """Item-22 value, as PairFree QcyParametric.bytes(): bands (hz, gain_db, q, type), padded with empty
+    slots (0 Hz, 0, 0, type 255) up to `slots`. Gains are clamped to the range seen in QCY's E20 presets."""
+    if len(bands) > slots:
+        raise ValueError("more bands than slots")
+    def le(v: int) -> bytes: return (v & 0xFFFF).to_bytes(2, "little")
+    out = bytes([index & 0xFF]) + le(round(master_db * 100))
+    for hz, gain, q, typ in bands:
+        if not (20 <= hz <= 22000) or not (-15 <= gain <= 12) or not (0.1 <= q <= 10):
+            raise ValueError(f"band out of the safe range: {hz} Hz {gain} dB Q{q}")
+        out += le(int(hz)) + le(round(gain * 100)) + le(round(q * 100)) + bytes([typ & 0xFF])
+    for _ in range(slots - len(bands)):
+        out += bytes(6) + b"\xff"
+    return out
+
+
+def eq_write_frame(sn: int, index: int, master_db: float, bands, slots: int = 10) -> bytes:
+    value = build_parametric_eq(index, master_db, bands, slots)
+    return build_frame(0xFF, sn, bytes([0x22, len(value)]) + value)
+
+
 def item_name(item: int) -> str:
     return QCY_ITEMS.get(item, (f"UNKNOWN_ITEM_0x{item:02X}", False))[0]
 
