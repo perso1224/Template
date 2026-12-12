@@ -36,6 +36,9 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 | Codec / link-layer analysis | iPhone hides these | needs nRF52840 dongle + Wireshark or a Linux/Android host |
 | Acoustic measurements (FR, THD, ANC dB) | no measurement mic/coupler | phone-mic relative comparisons only, clearly labelled |
 
+## Session summary (2026-12-13)
+User keeps: QCY Adaptive Audio EQ, adaptive ANC, hold = ANC toggle (already works). Remaining optional items: game mode (available in QCY app), key-table read (documentation only).
+
 ## Verified discoveries
 1. A002 service, 0001 write-without-response, 0002 notify + CCCD (VERIFIED)
 2. Advert company 0x521C, vendor id 0x4779 (VERIFIED bytes; SOURCE mapping to E20)
