@@ -125,7 +125,7 @@ read    : custom payload FE 01 <item>
 
 | # | Question | Evidence so far | How to resolve |
 |---|----------|-----------------|----------------|
-| Q1 | Does the E20 take ANC through item `17` (custom) or ADV attr `0x0B`? | PairFree: item 17 unless panel has `jieli_noise` (E20 does not). Quicky: old-JL maps ANC to ADV `0xB`. | Passive monitor while switching ANC in QCY app (Exp. 4) |
+| Q1 | **Answered (OBS-006): item 17.** ADV 0x0B was requested and not returned. Was: does the E20 take ANC through item `17` (custom) or ADV attr `0x0B`? | PairFree: item 17 unless panel has `jieli_noise` (E20 does not). Quicky: old-JL maps ANC to ADV `0xB`. | Passive monitor while switching ANC in QCY app (Exp. 4) |
 | Q2 | Can nRF Connect receive notifications while the QCY app is connected? | **Answered: no in practice.** Only one app can see the earbuds at a time (OBS-005) | closed; use the sequential method |
 | Q3 | Firmware version | none | Read-only target-info request (after approval) or passive capture |
 | Q4 | Does the E20 answer the parametric EQ item `22`? | Panel lists parametric presets with ids | Passive capture of QCY app EQ screen |

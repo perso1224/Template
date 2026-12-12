@@ -87,3 +87,5 @@ interpretation, confidence). Summary:
 | PKT-0001 | rx 0002 | `FE DC BA 00 FF 00 02 00 16 EF` | answer, CUSTOM, status 0, sn 0x16, empty | bytes [V], meaning [S] |
 | PKT-0002 | adv | `47 79` (prefix only) | vendor id 0x4779 = E20, JieLi family | [V]+[S] |
 | PKT-0003 | rx 0002 | `FE DC BA 80 09 00 05 2F 00 02 07 00 EF` | earbuds' command SYS_INFO_AUTO_UPDATE, sn 0x2F, func 00, attr 7 = 00, no answer wanted | bytes [V], frame [S], func/attr [?] |
+| PKT-0004 | tx 0001 | `FE DC BA C0 C1 00 05 00 00 00 0D 21 EF` | ADV read mask 0x0D21 (approved) | [V] |
+| PKT-0005 | rx 0002 | `FE DC BA 00 C1 00 0D 00 00 02 0A 02 02 05 01 04 00 3C 1E 00 EF` | sleep 02 off, work 01 normal, battery 60/30/– ; attrs 8 and 11 absent | [V] |

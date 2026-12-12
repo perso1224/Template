@@ -211,6 +211,200 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0004",
+      "timestamp": "2026-12-12T23:28 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "tx",
+      "characteristic": "A002/0001 (Write Without Response)",
+      "raw_hex": "FE DC BA C0 C1 00 05 00 00 00 0D 21 EF",
+      "length": 13,
+      "trigger": "User sent the approved ADV read (mask 0x00000D21) from nRF Connect",
+      "experiment": "EXP-006 controlled read #1 (user-approved)",
+      "interpretation": "RCSP command ADV_GET sn=0 payload=[00 00 0D 21]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "First write ever to the E20 in this project. Read-only. Screenshot EXP-006_01_adv_read_2328.png",
+      "decoded": {
+        "raw": "FE DC BA C0 C1 00 05 00 00 00 0D 21 EF",
+        "length": 13,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "command",
+            "wants_answer": true,
+            "opcode": "0xC1",
+            "opcode_name": "ADV_GET",
+            "sn": 0,
+            "status": null,
+            "payload": "00 00 0D 21",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "C0",
+                "meaning": "bit7 command=True, bit6 answer_wanted=True; this is a COMMAND frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "C1",
+                "meaning": "ADV_GET",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 05",
+                "meaning": "5 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "sn",
+                "raw": "00",
+                "meaning": "sequence number 0 (0x00)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 4,
+                "name": "payload",
+                "raw": "00 00 0D 21",
+                "meaning": "ADV read mask 0x00000D21: BATTERY, WORK_MODE, IN_EAR, SLEEP_MODE, NOISE_MODE",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 12,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "read_only"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "PKT-0005",
+      "timestamp": "2026-12-12T23:28 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002",
+      "raw_hex": "FE DC BA 00 C1 00 0D 00 00 02 0A 02 02 05 01 04 00 3C 1E 00 EF",
+      "length": 21,
+      "trigger": "Answer to PKT-0004",
+      "experiment": "EXP-006 controlled read #1",
+      "interpretation": "RCSP answer ADV_GET sn=0 status=0 payload=[02 0A 02 02 05 01 04 00 3C 1E 00]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "SLEEP_MODE=02 (off), WORK_MODE=01 (normal, game off), BATTERY=3C 1E 00 (left 60%, right 30%, case 00 unknown, none charging). Requested IN_EAR (8) and NOISE_MODE (11) were NOT returned -> not supported as ADV attributes on the E20. Supports PairFree's routing (ANC via QCY item 17), answers Q1.",
+      "decoded": {
+        "raw": "FE DC BA 00 C1 00 0D 00 00 02 0A 02 02 05 01 04 00 3C 1E 00 EF",
+        "length": 21,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0xC1",
+            "opcode_name": "ADV_GET",
+            "sn": 0,
+            "status": 0,
+            "payload": "02 0A 02 02 05 01 04 00 3C 1E 00",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "C1",
+                "meaning": "ADV_GET",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 0D",
+                "meaning": "13 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "00",
+                "meaning": "sequence number 0 (0x00) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 11,
+                "name": "payload",
+                "raw": "02 0A 02 02 05 01 04 00 3C 1E 00",
+                "meaning": "ADV attributes: SLEEP_MODE=02, WORK_MODE=01, BATTERY=3C1E00",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 20,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }
