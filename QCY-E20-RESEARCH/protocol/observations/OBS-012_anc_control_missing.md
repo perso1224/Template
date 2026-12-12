@@ -1,0 +1,9 @@
+# OBS-012 — ANC control missing in the QCY app after U3 (side effect)
+
+* 2026-12-12, after the EQ tests · Source: user report: "anc modu kayboldu ... qcy uygulamasinda da acamiyorum" (the ANC mode disappeared; it cannot be turned on in the QCY app either)
+
+Most likely cause (HYPOTHESIS, high): the U3 test left ANC item 17 at `03 01 04` (transparency). The E20's QCY panel knows only `01 05 00` (adaptive) and `02 00 00` (normal). The app likely cannot map the unknown state, so its ANC control is missing or unusable. The restore write (`... 17 03 01 05 00`) was given to the user but was never confirmed as sent.
+
+Recovery plan: write `FE DC BA C0 FF 00 06 0C 17 03 01 05 00 EF` (original value, recorded in OBS-007), then read back with `FE DC BA C0 FF 00 04 0D FE 01 17 EF`. Fallback: earbuds into the case, lid closed for 10 s.
+
+Lesson: after any write of a value outside the app's panel, confirm the restore by read-back before moving to another topic. Added to the write policy.

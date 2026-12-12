@@ -15,6 +15,7 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 - [x] Firmware feasibility report (no modification)
 
 ## In progress
+- [ ] RECOVERY: ANC control missing in QCY app (OBS-012). Restore 01 05 00 + read-back
 - [x] U3: firmware stored transparency 03 01 04 (read-back VERIFIED, OBS-008); audible change reported; user stopped ANC-mode work (satisfied with ANC)
 - [x] U1: sys-info EQ read answered EMPTY (OBS-009), so no JieLi EQ attribute
 - [x] U2: parametric EQ item 22 read: index 9, 2 slots 500 Hz/2200 Hz +1 dB (OBS-010)

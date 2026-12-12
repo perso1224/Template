@@ -76,6 +76,7 @@ left, LE16 each; **0 = power off now**), `22`/`20` parametric EQ, `1D` prompt vo
    `setting_write`, its source evidence is cited, and the user approved that exact HEX string.
 3. Before any `setting_write`, the current value is read and recorded so it can be restored.
 4. `forbidden` frames are never sent, regardless of approval.
+5. A test that writes a value outside the QCY app's panel is not finished until the restore is sent **and read back** (lesson from OBS-012).
 
 ## 8. Packet log
 
