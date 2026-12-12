@@ -48,8 +48,8 @@ struct AskClaudeLiveIntent: LiveActivityIntent {
         guard KeychainStore.hasKey else { throw ClaudeError.missingKey }
         let stored = await AnswerActivityController.run(
             question: question, effort: max(SharedStore.effort, .medium))
-        return .result(dialog: stored.isError ? "\(stored.answer)" : "Yanıt hazır.",
-                       view: AnswerSnippetView(answer: stored))
+        let dialog: IntentDialog = stored.isError ? IntentDialog("\(stored.answer)") : IntentDialog("Yanıt hazır.")
+        return .result(dialog: dialog, view: AnswerSnippetView(answer: stored))
     }
 }
 
