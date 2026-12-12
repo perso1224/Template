@@ -11,3 +11,7 @@ Lesson: after any write of a value outside the app's panel, confirm the restore 
 ## 23:53 read-back
 `FE DC BA 00 FF 00 07 00 0D 17 03 03 01 04 EF`: ANC is **still 03 01 04**. This confirms the cause hypothesis: the stuck state is transparency. Whether the restore write was sent is unclear (nRF shows only the last write).
 Next: off `02 00 00` (sn 0E) → adaptive `01 05 00` (sn 0F) → read (sn 10). Fallback: case reset.
+
+## 23:55 read-back after off and adaptive writes
+`FE DC BA 00 FF 00 07 00 10 17 03 03 01 04 EF`: **still 03 01 04**. The write answers were not seen, so it is UNKNOWN whether the firmware rejected the writes (non-zero status) or accepted and ignored them.
+Next: (1) case power-cycle, then read; (2) if still stuck, send the adaptive write alone and screenshot 0002 at once to see its answer status.

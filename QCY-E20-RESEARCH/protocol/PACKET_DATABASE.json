@@ -1662,6 +1662,107 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0019",
+      "timestamp": "2026-12-12T23:55 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002",
+      "raw_hex": "FE DC BA 00 FF 00 07 00 10 17 03 03 01 04 EF",
+      "length": 15,
+      "trigger": "Read (sn 0x10) after off (sn 0E) + adaptive (sn 0F) writes",
+      "experiment": "RECOVERY (OBS-012)",
+      "interpretation": "RCSP answer CUSTOM (QCY items inside RCSP) sn=16 status=0 payload=[17 03 03 01 04]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Still 03 01 04. Either the writes did not reach the earbuds or the firmware ignores mode 1/2 writes in this state. Write answers (status byte) were not captured, so the cause is unknown.",
+      "decoded": {
+        "raw": "FE DC BA 00 FF 00 07 00 10 17 03 03 01 04 EF",
+        "length": 15,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 16,
+            "status": 0,
+            "payload": "17 03 03 01 04",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 07",
+                "meaning": "7 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "10",
+                "meaning": "sequence number 16 (0x10) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 5,
+                "name": "payload",
+                "raw": "17 03 03 01 04",
+                "meaning": "QCY items: ANC_SETTING(0x17)=030104",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 14,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }
