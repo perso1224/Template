@@ -15,6 +15,7 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 - [x] Firmware feasibility report (no modification)
 
 ## In progress
+- [x] EXP-006 #2: ANC read = 01 05 00 (adaptive ANC on). Custom-tunnel QCY items verified (OBS-007)
 - [x] EXP-006 #1: approved ADV read answered (OBS-006). Channel works, no auth; sleep off, game off, battery 60/30; ANC not an ADV attribute (Q1 answered)
 - [x] Exp. 3 step 1: subscribed to 0002 with QCY app closed → PKT-0003 (earbuds-pushed sys-info 09)
 - [x] Exp. 3 step 2: two apps cannot see the earbuds at the same time (OBS-005). The passive-monitor idea (H-1) does not work here
@@ -45,4 +46,4 @@ Q5 find-earphone bytes · Q6 FEE8 purpose · Q7 SoC part · Q8 full manufacturer
 1. Exp. 4 sequential: does pushed sys-info attr 7 (or any push) change after an ANC change?
 2. Exp. 1b: full manufacturer-data screenshot (Q8)
 3. Exp. 4: one-setting-at-a-time comparisons (Q1, Q4)
-4. EXP-006 #2 (approval): ANC read `FE DC BA C0 FF 00 04 01 FE 01 17 EF`, then U3 transparency test
+4. U3 transparency test (approval): write 03 01 04, read back, restore 01 05 00

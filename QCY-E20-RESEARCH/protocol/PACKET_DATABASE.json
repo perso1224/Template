@@ -405,6 +405,200 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0006",
+      "timestamp": "2026-12-12T23:30 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "tx",
+      "characteristic": "A002/0001 (Write Without Response)",
+      "raw_hex": "FE DC BA C0 FF 00 04 01 FE 01 17 EF",
+      "length": 12,
+      "trigger": "Approved ANC read (QCY REQUEST item 17)",
+      "experiment": "EXP-006 #2 (user-approved)",
+      "interpretation": "RCSP command CUSTOM (QCY items inside RCSP) sn=1 payload=[FE 01 17]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Screenshot EXP-006_02_anc_read_2330.png",
+      "decoded": {
+        "raw": "FE DC BA C0 FF 00 04 01 FE 01 17 EF",
+        "length": 12,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "command",
+            "wants_answer": true,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 1,
+            "status": null,
+            "payload": "FE 01 17",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "C0",
+                "meaning": "bit7 command=True, bit6 answer_wanted=True; this is a COMMAND frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 04",
+                "meaning": "4 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "sn",
+                "raw": "01",
+                "meaning": "sequence number 1 (0x01)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 3,
+                "name": "payload",
+                "raw": "FE 01 17",
+                "meaning": "QCY items: REQUEST(0xFE)=17",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 11,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "read_only"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "PKT-0007",
+      "timestamp": "2026-12-12T23:30 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002",
+      "raw_hex": "FE DC BA 00 FF 00 07 00 01 17 03 01 05 00 EF",
+      "length": 15,
+      "trigger": "Answer to PKT-0006",
+      "experiment": "EXP-006 #2",
+      "interpretation": "RCSP answer CUSTOM (QCY items inside RCSP) sn=1 status=0 payload=[17 03 01 05 00]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "ANC_SETTING = 01 05 00 = noise cancelling, scene 5 adaptive. Matches the E20 panel value 0x010500 (Quicky startcmdid 66816). QCY item inside RCSP custom confirmed on the E20. ORIGINAL VALUE to restore after U3: 01 05 00.",
+      "decoded": {
+        "raw": "FE DC BA 00 FF 00 07 00 01 17 03 01 05 00 EF",
+        "length": 15,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 1,
+            "status": 0,
+            "payload": "17 03 01 05 00",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 07",
+                "meaning": "7 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "01",
+                "meaning": "sequence number 1 (0x01) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 5,
+                "name": "payload",
+                "raw": "17 03 01 05 00",
+                "meaning": "QCY items: ANC_SETTING(0x17)=010500",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 14,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }
