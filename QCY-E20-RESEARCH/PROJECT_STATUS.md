@@ -38,6 +38,8 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 Q1 ANC route (item 17 vs ADV 0x0B) · Q2 iOS shared notifications · Q3 firmware version · Q4 parametric EQ item 22 ·
 Q5 find-earphone bytes · Q6 FEE8 purpose · Q7 SoC part · Q8 full manufacturer data · Q9 meaning of sys-info function 0x00 attribute 7 (PKT-0003). Details: `research/RESEARCH_REPORT.md` §6.
 
+- Unlock plan: `research/UNLOCK_CANDIDATES.md` (U1-U7)
+
 ## Next actions
 1. Exp. 4 sequential: does pushed sys-info attr 7 (or any push) change after an ANC change?
 2. Exp. 1b: full manufacturer-data screenshot (Q8)
