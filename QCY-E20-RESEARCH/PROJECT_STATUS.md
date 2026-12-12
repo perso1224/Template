@@ -19,7 +19,7 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 - [x] U1: sys-info EQ read answered EMPTY (OBS-009), so no JieLi EQ attribute
 - [x] U2: parametric EQ item 22 read: index 9, 2 slots 500 Hz/2200 Hz +1 dB (OBS-010)
 - [x] U2b: Heavy Bass via QCY app = 10-band item 22, identical to panel (OBS-011); EQ write builder added (`eq_write_frame`)
-- [ ] U2c: user's custom 10-band curve (waiting for sound preference)
+- [ ] U2c: Trap/Hip-hop v1 curve built (presets/TRAP_HIPHOP_v1.md), waiting for approval to send
 - [x] EXP-006 #2: ANC read = 01 05 00 (adaptive ANC on). Custom-tunnel QCY items verified (OBS-007)
 - [x] EXP-006 #1: approved ADV read answered (OBS-006). Channel works, no auth; sleep off, game off, battery 60/30; ANC not an ADV attribute (Q1 answered)
 - [x] Exp. 3 step 1: subscribed to 0002 with QCY app closed → PKT-0003 (earbuds-pushed sys-info 09)
