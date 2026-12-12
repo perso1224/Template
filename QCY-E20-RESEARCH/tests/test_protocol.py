@@ -154,3 +154,15 @@ def test_command_database_templates_match_their_safety_kind():
         assert pd.classify_safety(raw)["level"] == c["kind"], c["name"]
         checked += 1
     assert checked >= 18
+
+
+def test_e20_sys_info_auto_update_exp003():
+    # Observed on the user's E20, 2026-12-12 23:15 (PKT-0003).
+    d = pd.decode(pd.parse_hex("FEDC BA80 0900 052F 0002 0700 EF"))
+    (f,) = d["frames"]
+    assert f["type"] == "command" and not f["wants_answer"]
+    assert f["opcode_name"] == "SYS_INFO_AUTO_UPDATE" and f["sn"] == 0x2F
+    assert f["payload"] == "00 02 07 00"
+    payload = [x for x in f["fields"] if x["name"] == "payload"][0]
+    assert payload["confidence"] == pd.UNKNOWN and "attr7=00" in payload["meaning"]
+    assert f["safety"].startswith("n/a")

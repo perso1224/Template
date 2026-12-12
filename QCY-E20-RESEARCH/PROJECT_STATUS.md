@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-Last update: 2026-12-12 (milestone 1: source research + toolkit)
+Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 
 ## Completed
 - [x] Cloned and inspected PairFree (`401e377`), OpenQCY-Desktop (`ee7e849`, owner GiorgioRafael), Quicky (`c802dbf`)
@@ -9,13 +9,14 @@ Last update: 2026-12-12 (milestone 1: source research + toolkit)
 - [x] Mapped RCSP framing, opcodes, ADV attributes, QCY items, E20 routing
 - [x] Decoded the captured notification (RCSP answer, CUSTOM, status 0, sn 0x16)
 - [x] Python toolkit: decoder, analyzer/DB, comparator, safety gate
-- [x] 33 tests passing (`python3 -m pytest -q tests`)
+- [x] 34 tests passing (`python3 -m pytest -q tests`)
 - [x] Research documents, protocol spec, UUID/command/packet databases
 - [x] iOS Swift sources (not compiled)
 - [x] Firmware feasibility report (no modification)
 
 ## In progress
-- [ ] Guided Experiment 3 (passive monitor) — waiting for the user's screenshots
+- [x] Exp. 3 step 1: subscribed to 0002 with QCY app closed → PKT-0003 (earbuds-pushed sys-info 09)
+- [ ] Exp. 3 step 2: nRF Log tab, then QCY app opened (waiting for screenshots)
 
 ## Blocked
 | Task | Limitation | Alternative |
@@ -30,10 +31,11 @@ Last update: 2026-12-12 (milestone 1: source research + toolkit)
 1. A002 service, 0001 write-without-response, 0002 notify + CCCD (VERIFIED)
 2. Advert company 0x521C, vendor id 0x4779 (VERIFIED bytes; SOURCE mapping to E20)
 3. PKT-0001 is a well-formed RCSP frame (VERIFIED bytes; layout matches PairFree vector)
+4. The E20 pushes unsolicited RCSP commands: PKT-0003 opcode 09, function 00, attr 7 = 00 (VERIFIED bytes; function/attr meaning UNKNOWN)
 
 ## Open research questions
 Q1 ANC route (item 17 vs ADV 0x0B) · Q2 iOS shared notifications · Q3 firmware version · Q4 parametric EQ item 22 ·
-Q5 find-earphone bytes · Q6 FEE8 purpose · Q7 SoC part · Q8 full manufacturer data. Details: `research/RESEARCH_REPORT.md` §6.
+Q5 find-earphone bytes · Q6 FEE8 purpose · Q7 SoC part · Q8 full manufacturer data · Q9 meaning of sys-info function 0x00 attribute 7 (PKT-0003). Details: `research/RESEARCH_REPORT.md` §6.
 
 ## Next actions
 1. Exp. 3: subscribe to 0002, then use the QCY app; record frames (tests H-1 / Q2)

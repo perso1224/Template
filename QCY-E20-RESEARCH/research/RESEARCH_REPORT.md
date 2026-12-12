@@ -133,6 +133,7 @@ read    : custom payload FE 01 <item>
 | Q6 | What is advertised service `FEE8` for? | Not in any QCY source | Not needed for control; document only |
 | Q7 | Exact SoC part | family JieLi only | Firmware/teardown evidence (Phase E) |
 | Q8 | Remaining manufacturer-data bytes | only `47 79` recorded | Screenshot of full manufacturer data |
+| Q9 | Sys-info function `00`, attribute 7 (PKT-0003, value `00`) | undocumented in all sources | Watch whether the value changes with one action at a time |
 
 ## 7. Missing evidence (what we do not have)
 

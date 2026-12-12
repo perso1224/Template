@@ -118,6 +118,99 @@
       "source": "nRF Connect for Mobile (iOS) screenshot",
       "notes": "Only the first two payload bytes were reported; the remaining manufacturer bytes (battery, colour, addresses) still need a screenshot. Do NOT publish the address bytes.",
       "decoded": null
+    },
+    {
+      "id": "PKT-0003",
+      "timestamp": "2026-12-12T23:15 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002 (Notify)",
+      "raw_hex": "FE DC BA 80 09 00 05 2F 00 02 07 00 EF",
+      "length": 13,
+      "trigger": "Connected with nRF Connect after closing the QCY app, then enabled notifications on 0002; no write by nRF Connect",
+      "experiment": "EXP-003 step 4-6",
+      "interpretation": "RCSP command SYS_INFO_AUTO_UPDATE sn=47 payload=[00 02 07 00]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Screenshot EXP-003_01_subscribe_2315.png. Earbuds-initiated RCSP command (flags 80: no answer wanted), opcode 09 SYS_INFO_AUTO_UPDATE, sn 0x2F, function 0x00, LTV attr 7 = 00. Function 0x00 / attr 7 are not documented in PairFree or Quicky: meaning UNKNOWN. Single value shown by nRF; earlier notifications, if any, are only in nRF's Log tab.",
+      "decoded": {
+        "raw": "FE DC BA 80 09 00 05 2F 00 02 07 00 EF",
+        "length": 13,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "command",
+            "wants_answer": false,
+            "opcode": "0x09",
+            "opcode_name": "SYS_INFO_AUTO_UPDATE",
+            "sn": 47,
+            "status": null,
+            "payload": "00 02 07 00",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "80",
+                "meaning": "bit7 command=True, bit6 answer_wanted=False; this is a COMMAND frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "09",
+                "meaning": "SYS_INFO_AUTO_UPDATE",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 05",
+                "meaning": "5 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "sn",
+                "raw": "2F",
+                "meaning": "sequence number 47 (0x2F)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 4,
+                "name": "payload",
+                "raw": "00 02 07 00",
+                "meaning": "sys-info function 0x00 (function not documented in inspected sources; LTV structure only): attr7=00",
+                "confidence": "UNKNOWN"
+              },
+              {
+                "offset": 12,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (earbuds-initiated opcode)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }

@@ -279,8 +279,10 @@ def annotate_frame(frame: RcspFrame) -> list[Field]:
                            f"sequence number {frame.sn} (0x{frame.sn:02X}) of the command being answered", SOURCE))
             at += 1
     if frame.payload:
-        f.append(Field(at, len(frame.payload), "payload", to_hex(frame.payload),
-                       describe_payload(frame), SOURCE if frame.opcode in (0xFF, 0xC1, 0x03, 0x07, 0x09) else UNKNOWN))
+        conf = SOURCE if frame.opcode in (0xFF, 0xC1, 0x03, 0x07, 0x09) else UNKNOWN
+        if frame.opcode in (0x07, 0x08, 0x09) and frame.payload[0] != SYS_PUBLIC:
+            conf = UNKNOWN  # sources document only function FF (public) attribute 4 (EQ)
+        f.append(Field(at, len(frame.payload), "payload", to_hex(frame.payload), describe_payload(frame), conf))
     else:
         f.append(Field(at, 0, "payload", "", "empty payload", SOURCE))
     f.append(Field(len(r) - 1, 1, "end", to_hex(r[-1:]), "RCSP frame end EF", SOURCE))
@@ -321,7 +323,8 @@ def describe_payload(frame: RcspFrame) -> str:
         attrs = parse_ltv(p[1:]) if not (frame.opcode == 0x07 and frame.is_command) else []
         if frame.opcode == 0x07 and frame.is_command:
             return f"sys-info read: function 0x{func:02X}, mask {to_hex(p[1:5], '')}"
-        return f"sys-info function 0x{func:02X}: " + ", ".join(
+        note = "" if func == SYS_PUBLIC else " (function not documented in inspected sources; LTV structure only)"
+        return f"sys-info function 0x{func:02X}{note}: " + ", ".join(
             f"{'EQ' if t == SYS_EQ else f'attr{t}'}={to_hex(v, '')}" for t, v in attrs)
     return "payload meaning not documented"
 
@@ -400,7 +403,9 @@ def decode(data: bytes) -> dict:
             "status": fr.status,
             "payload": to_hex(fr.payload),
             "fields": [asdict(x) for x in annotate_frame(fr)],
-            "safety": classify_safety(fr.raw)["level"] if fr.is_command else "n/a (answer)",
+            "safety": ("n/a (answer)" if not fr.is_command
+                       else "n/a (earbuds-initiated opcode)" if OPCODES.get(fr.opcode, {}).get("safety") == "device_push"
+                       else classify_safety(fr.raw)["level"]),
         })
     if not frames and data[:1] == b"\xFF" and len(data) >= 2:
         items, rest = parse_qcy_items(data[2:])
