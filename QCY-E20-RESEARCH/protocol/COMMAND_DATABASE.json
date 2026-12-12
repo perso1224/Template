@@ -1,0 +1,244 @@
+{
+  "_about": "Commands for the E20 (vendor 0x4779, older JieLi model: protocol 'jieli', not 'jieli_custom'). Templates use SN for the RCSP sequence number. kind: read_only | setting_write | forbidden. NONE of these has been sent to the user's E20 yet (tested_on_e20=false). Source: PairFree @401e377 (QcyJieliSession.kt, RcspFrame.kt, data/qcy/commands.json, data/qcy/devices.json entry vendor_id 18297, docs/qcy/PROTOCOL.md s6-7). Routing for older JieLi models: game mode -> ADV attr 5, sleep -> ADV attr 10, balance -> ADV attr 12, in-ear -> ADV attr 8, battery -> ADV attr 0, firmware -> target info attr 5, EQ -> sys-info attr 4, everything else (ANC, wind) -> QCY item in RCSP custom.",
+  "frame": "FE DC BA <flags> <opcode> <len_hi> <len_lo> <params...> EF ; flags bit7=command bit6=answer wanted; command params = SN + payload; answer params = status + SN + payload",
+  "commands": [
+    {
+      "name": "Read firmware version (target info attr 5)",
+      "frame_template": "FE DC BA C0 03 00 06 SN 00 00 00 20 00 EF",
+      "kind": "read_only",
+      "source": "QcyJieliSession.kt translate()/attribute() targetInfo()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "mask bit 5 = 0x00000020, platform 0. JieLi SDK sends it every connection.",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Read battery (ADV attr 0)",
+      "frame_template": "FE DC BA C0 C1 00 05 SN 00 00 00 01 EF",
+      "kind": "read_only",
+      "source": "PairFree QcyJieliTest vector fedcbac0c100050000000001ef",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Read battery+key table+work mode+in-ear+sleep+balance (ADV mask)",
+      "frame_template": "FE DC BA C0 C1 00 05 SN 00 00 15 25 EF",
+      "kind": "read_only",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "mask bits 0,2,5,8,10,12 = 0x00001525. Exact mask QCY app uses for E20 not verified.",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Read EQ (sys-info public FF attr 4)",
+      "frame_template": "FE DC BA C0 07 00 06 SN FF 00 00 00 10 EF",
+      "kind": "read_only",
+      "source": "QcyJieliSession.sysGetEq(); QCY app CommandBuilder.buildGetEqValueCmd",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Request ANC setting (QCY item 17)",
+      "frame_template": "FE DC BA C0 FF 00 04 SN FE 01 17 EF",
+      "kind": "read_only",
+      "source": "QcyJieliSession.kt translate()/attribute() custom(REQUEST)",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Request wind detection (QCY item 2A)",
+      "frame_template": "FE DC BA C0 FF 00 04 SN FE 01 2A EF",
+      "kind": "read_only",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Request timed power off (QCY item 14)",
+      "frame_template": "FE DC BA C0 FF 00 04 SN FE 01 14 EF",
+      "kind": "read_only",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "E20 panel has sleep_timer=true",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Request parametric EQ (QCY item 22)",
+      "frame_template": "FE DC BA C0 FF 00 04 SN FE 01 22 EF",
+      "kind": "read_only",
+      "source": "PROTOCOL.md s7",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "Whether the older JieLi E20 answers item 22 is UNKNOWN; panel lists parametric presets (preset_params).",
+      "tested_on_e20": false
+    },
+    {
+      "name": "ANC on (adaptive) - E20 panel value 010500",
+      "frame_template": "FE DC BA C0 FF 00 06 SN 17 03 01 05 00 EF",
+      "kind": "setting_write",
+      "source": "devices.json E20 anc cancelling from/to 010500; PROTOCOL.md s5",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "E20 panel offers only cancelling(adaptive) and off; no transparency listed.",
+      "tested_on_e20": false
+    },
+    {
+      "name": "ANC off - E20 panel value 020000",
+      "frame_template": "FE DC BA C0 FF 00 06 SN 17 03 02 00 00 EF",
+      "kind": "setting_write",
+      "source": "devices.json E20 anc off 020000",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Wind detection on",
+      "frame_template": "FE DC BA C0 FF 00 04 SN 2A 01 01 EF",
+      "kind": "setting_write",
+      "source": "devices.json E20 settings 2A; zero_off [2A]",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Wind detection off (E20 panel writes 00, not 02)",
+      "frame_template": "FE DC BA C0 FF 00 04 SN 2A 01 00 EF",
+      "kind": "setting_write",
+      "source": "devices.json E20 zero_off includes 2A",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Game mode on (ADV attr 5 work mode = 2)",
+      "frame_template": "FE DC BA C0 C0 00 04 SN 02 05 02 EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.kt translate()/attribute() attributeValue()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Game mode off (ADV attr 5 work mode = 1)",
+      "frame_template": "FE DC BA C0 C0 00 04 SN 02 05 01 EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Sleep mode on (ADV attr 10)",
+      "frame_template": "FE DC BA C0 C0 00 04 SN 02 0A 01 EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Sleep mode off (ADV attr 10)",
+      "frame_template": "FE DC BA C0 C0 00 04 SN 02 0A 02 EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Balance (ADV attr 12, 0..100, 50 centre)",
+      "frame_template": "FE DC BA C0 C0 00 04 SN 02 0C VV EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.kt translate()/attribute()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Touch key (ADV attr 2: side, gesture, action; 127=none)",
+      "frame_template": "FE DC BA C0 C0 00 06 SN 04 02 SIDE GEST ACT EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.keyWrites()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": true,
+      "notes": "",
+      "tested_on_e20": false
+    },
+    {
+      "name": "EQ write (sys-info FF attr 4: type + 10 gains dB)",
+      "frame_template": "FE DC BA C0 08 00 0F SN FF 0C 04 TT G1..G10 EF",
+      "kind": "setting_write",
+      "source": "QcyJieliSession.sysSetEq()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "type FF = user curve. E20 range +-8 dB (panel max_db 8).",
+      "tested_on_e20": false
+    },
+    {
+      "name": "Answer to an earbuds' command (status 0)",
+      "frame_template": "FE DC BA 00 <opcode> 00 02 00 SN EF",
+      "kind": "setting_write",
+      "source": "RcspFrame.answer()",
+      "confidence": "SOURCE",
+      "e20_listed_in_qcy_panel": null,
+      "notes": "Only sent in reply to a command frame from the earbuds that wants an answer.",
+      "tested_on_e20": false
+    }
+  ],
+  "forbidden": [
+    {
+      "what": "REBOOT opcode E7",
+      "why": "never_send"
+    },
+    {
+      "what": "FUNCTION opcode 0E",
+      "why": "never_send"
+    },
+    {
+      "what": "ADV_SYSTEM_OPERATION C5 (factory reset among them)",
+      "why": "never_send"
+    },
+    {
+      "what": "OTA opcode 0B and any firmware-update traffic",
+      "why": "firmware writes are out of scope"
+    },
+    {
+      "what": "ADV attr 1 DEVICE_NAME write (rename)",
+      "why": "never_send"
+    },
+    {
+      "what": "QCY items 01 02 03 0D 18 1E 1F 25 26 34 3E 3F inside custom",
+      "why": "reset/pair/test/rename/restart/TWS/clock"
+    },
+    {
+      "what": "QCY item 14 with 0 minutes",
+      "why": "turns the earbuds off immediately"
+    },
+    {
+      "what": "any SET_SYS_INFO (08) other than EQ",
+      "why": "undocumented"
+    },
+    {
+      "what": "any opcode not listed in tools/protocol_decoder.py OPCODES",
+      "why": "undocumented"
+    }
+  ]
+}

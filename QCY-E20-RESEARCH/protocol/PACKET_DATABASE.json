@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "_about": "Append-only packet log for the QCY AilyBuds E20. Add records with tools/packet_analyzer.py add. Fields: raw_hex, timestamp, direction (rx=earbuds->phone, tx=phone->earbuds, adv=advertising), trigger, interpretation, confidence (VERIFIED/SOURCE/HYPOTHESIS/UNKNOWN).",
+  "packets": [
+    {
+      "id": "PKT-0001",
+      "timestamp": "unknown (before 2026-12-12)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002 (Notify)",
+      "raw_hex": "FE DC BA 00 FF 00 02 00 16 EF",
+      "length": 10,
+      "trigger": "Notifications enabled on 0002 in nRF Connect; exact preceding action not recorded (QCY app may have been active)",
+      "experiment": "EXP-003 (pre-guided, user's own session)",
+      "interpretation": "RCSP answer CUSTOM (QCY items inside RCSP) sn=22 status=0 payload=[empty]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Bytes VERIFIED from screenshot. Interpretation (RCSP answer to custom command, status 0, sn 0x16) is SOURCE-level: matches PairFree RcspFrame layout and test vector fedcba00ff00020009ef. Which app sent command sn 0x16 is UNKNOWN; nRF Connect did not write anything.",
+      "decoded": {
+        "raw": "FE DC BA 00 FF 00 02 00 16 EF",
+        "length": 10,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 22,
+            "status": 0,
+            "payload": "",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 02",
+                "meaning": "2 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "16",
+                "meaning": "sequence number 22 (0x16) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 0,
+                "name": "payload",
+                "raw": "",
+                "meaning": "empty payload",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "PKT-0002",
+      "timestamp": "unknown (before 2026-12-12)",
+      "timestamp_source": "user-reported",
+      "direction": "adv",
+      "characteristic": "advertising: manufacturer data (company 0x521C)",
+      "raw_hex": "47 79",
+      "length": 2,
+      "trigger": "Passive scan in nRF Connect",
+      "experiment": "EXP-001",
+      "interpretation": "QCY advert vendor 0x4779 (E20), chip family JieLi",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Only the first two payload bytes were reported; the remaining manufacturer bytes (battery, colour, addresses) still need a screenshot. Do NOT publish the address bytes.",
+      "decoded": null
+    }
+  ]
+}

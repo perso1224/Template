@@ -1,0 +1,82 @@
+{
+  "_about": "UUIDs relevant to the QCY AilyBuds E20. 'observed' = seen on the user's E20 in nRF Connect (iOS); 'full_uuid' = from source code (PairFree data/qcy/commands.json). iOS/CoreBluetooth prints 16-bit forms for UUIDs on the Bluetooth Base UUID, so a short display like 'A002' is consistent with 0000A002-0000-1000-8000-00805F9B34FB but was not shown in full on screen.",
+  "services": [
+    {
+      "short": "1800",
+      "full_uuid": "00001800-0000-1000-8000-00805F9B34FB",
+      "name": "Generic Access (SIG)",
+      "observed_on_e20": true,
+      "confidence": "VERIFIED"
+    },
+    {
+      "short": "1801",
+      "full_uuid": "00001801-0000-1000-8000-00805F9B34FB",
+      "name": "Generic Attribute (SIG)",
+      "observed_on_e20": true,
+      "confidence": "VERIFIED"
+    },
+    {
+      "short": "A002",
+      "full_uuid": "0000A002-0000-1000-8000-00805F9B34FB",
+      "name": "JieLi RCSP control service as used by QCY app for JieLi models",
+      "observed_on_e20": true,
+      "confidence": "VERIFIED (short) / SOURCE (full)",
+      "source": "PairFree @401e377 (github.com/Omega-Destroyer/PairFree) data/qcy/commands.json jieli.service; docs/qcy/PROTOCOL.md s6"
+    },
+    {
+      "short": "A001",
+      "full_uuid": "0000A001-0000-1000-8000-00805F9B34FB",
+      "name": "QCY own control service (non-JieLi models, e.g. MeloBuds N70)",
+      "observed_on_e20": false,
+      "confidence": "SOURCE",
+      "note": "NOT present on the E20 GATT table; E20 uses A002"
+    },
+    {
+      "short": "FEE8",
+      "full_uuid": "0000FEE8-0000-1000-8000-00805F9B34FB",
+      "name": "Advertised 16-bit service UUID (SIG member-service range; assignee not verified in this project)",
+      "observed_on_e20": true,
+      "in_gatt_table": false,
+      "confidence": "VERIFIED (advertised only)",
+      "note": "Shown in advertising data but no FEE8 service appeared after connecting. Purpose unknown; neither PairFree nor OpenQCY references it."
+    }
+  ],
+  "characteristics": [
+    {
+      "service": "A002",
+      "short": "0001",
+      "full_uuid": "00000001-0000-1000-8000-00805F9B34FB",
+      "properties_observed": [
+        "WriteWithoutResponse"
+      ],
+      "role": "phone -> earbuds RCSP frames",
+      "confidence": "VERIFIED (properties) / SOURCE (role, full uuid)",
+      "source": "PairFree @401e377 (github.com/Omega-Destroyer/PairFree) commands.json jieli.write"
+    },
+    {
+      "service": "A002",
+      "short": "0002",
+      "full_uuid": "00000002-0000-1000-8000-00805F9B34FB",
+      "properties_observed": [
+        "Notify"
+      ],
+      "descriptors": [
+        "2902 CCCD"
+      ],
+      "role": "earbuds -> phone RCSP frames",
+      "confidence": "VERIFIED (properties) / SOURCE (role, full uuid)",
+      "source": "PairFree @401e377 (github.com/Omega-Destroyer/PairFree) commands.json jieli.notify"
+    }
+  ],
+  "advertising": {
+    "local_name": "QCY AilyBuds E20-APP",
+    "company_id_displayed": "0x521C",
+    "company_id_note": "PairFree/OpenQCY: QCY app BuildConfig.CompanyID = 0x521C (21020). nRF Connect displays it; on air it is little-endian 1C 52.",
+    "manufacturer_payload_starts": "47 79",
+    "vendor_id": "0x4779 (18297) = QCY AilyBuds E20 in PairFree data/qcy/devices.json",
+    "connectable": true,
+    "rssi_dbm_observed": -61,
+    "dfu_advertisement": false,
+    "confidence": "VERIFIED (observed) + SOURCE (vendor id mapping)"
+  }
+}
