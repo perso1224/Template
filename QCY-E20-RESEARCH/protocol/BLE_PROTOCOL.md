@@ -91,3 +91,6 @@ interpretation, confidence). Summary:
 | PKT-0005 | rx 0002 | `FE DC BA 00 C1 00 0D 00 00 02 0A 02 02 05 01 04 00 3C 1E 00 EF` | sleep 02 off, work 01 normal, battery 60/30/– ; attrs 8 and 11 absent | [V] |
 | PKT-0006 | tx 0001 | `FE DC BA C0 FF 00 04 01 FE 01 17 EF` | request ANC item 17 (approved) | [V] |
 | PKT-0007 | rx 0002 | `FE DC BA 00 FF 00 07 00 01 17 03 01 05 00 EF` | ANC = 01 05 00 adaptive cancelling | [V] |
+| PKT-0008 | tx 0001 | `FE DC BA C0 FF 00 06 02 17 03 03 01 04 EF` | set ANC = transparency (hidden in app) | [V] |
+| PKT-0009 | tx 0001 | `FE DC BA C0 FF 00 04 03 FE 01 17 EF` | read back ANC | [V] |
+| PKT-0010 | rx 0002 | `FE DC BA 00 FF 00 07 00 03 17 03 03 01 04 EF` | ANC = 03 01 04, firmware accepted | [V] |
