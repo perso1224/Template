@@ -1080,6 +1080,200 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0013",
+      "timestamp": "2026-12-12T23:41 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "tx",
+      "characteristic": "A002/0001 (Write Without Response)",
+      "raw_hex": "FE DC BA C0 FF 00 04 09 FE 01 22 EF",
+      "length": 12,
+      "trigger": "Request QCY item 22",
+      "experiment": "U2 parametric EQ read (user-approved)",
+      "interpretation": "RCSP command CUSTOM (QCY items inside RCSP) sn=9 payload=[FE 01 22]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "",
+      "decoded": {
+        "raw": "FE DC BA C0 FF 00 04 09 FE 01 22 EF",
+        "length": 12,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "command",
+            "wants_answer": true,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 9,
+            "status": null,
+            "payload": "FE 01 22",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "C0",
+                "meaning": "bit7 command=True, bit6 answer_wanted=True; this is a COMMAND frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 04",
+                "meaning": "4 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "sn",
+                "raw": "09",
+                "meaning": "sequence number 9 (0x09)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 3,
+                "name": "payload",
+                "raw": "FE 01 22",
+                "meaning": "QCY items: REQUEST(0xFE)=22",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 11,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "read_only"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
+    },
+    {
+      "id": "PKT-0014",
+      "timestamp": "2026-12-12T23:41 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002",
+      "raw_hex": "FE DC BA 00 FF 00 15 00 09 22 11 09 00 00 F4 01 64 00 64 00 01 98 08 64 00 64 00 01 EF",
+      "length": 29,
+      "trigger": "Answer to PKT-0013",
+      "experiment": "U2 parametric EQ read",
+      "interpretation": "RCSP answer CUSTOM (QCY items inside RCSP) sn=9 status=0 payload=[22 11 09 00 00 F4 01 64 00 64 00 01 98 08 64 00 64 00 01]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Item 22: EQ index 9 (= panel preset id 9 'Adaptive Audio'), master 0.00 dB, 2 slots: 500 Hz +1.00 dB Q1.00 type 1; 2200 Hz +1.00 dB Q1.00 type 1. Panel's Adaptive Audio has 10 bands at master -10 dB, so these 2 bands are NOT the panel preset; meaning of type 1 and the 2-slot size UNKNOWN. Screenshot EXP-U2_01_param_eq_read_2341.png",
+      "decoded": {
+        "raw": "FE DC BA 00 FF 00 15 00 09 22 11 09 00 00 F4 01 64 00 64 00 01 98 08 64 00 64 00 01 EF",
+        "length": 29,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 9,
+            "status": 0,
+            "payload": "22 11 09 00 00 F4 01 64 00 64 00 01 98 08 64 00 64 00 01",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 15",
+                "meaning": "21 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "09",
+                "meaning": "sequence number 9 (0x09) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 19,
+                "name": "payload",
+                "raw": "22 11 09 00 00 F4 01 64 00 64 00 01 98 08 64 00 64 00 01",
+                "meaning": "QCY items: MULTI_EQ_2(0x22)=090000F401640064000198086400640001 [EQ index 9, master +0.00 dB, 500 Hz +1.00 dB Q1.00 type 1; 2200 Hz +1.00 dB Q1.00 type 1]",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 28,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }

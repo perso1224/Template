@@ -166,3 +166,15 @@ def test_e20_sys_info_auto_update_exp003():
     payload = [x for x in f["fields"] if x["name"] == "payload"][0]
     assert payload["confidence"] == pd.UNKNOWN and "attr7=00" in payload["meaning"]
     assert f["safety"].startswith("n/a")
+
+
+def test_e20_parametric_eq_answer_u2():
+    # Observed on the user's E20, 2026-12-12 23:41 (PKT-0014).
+    raw = pd.parse_hex("FEDC BA00 FF00 1500 0922 1109 0000 F401 6400 6400 0198 0864 0064 0001 EF")
+    (f,) = pd.parse_frames(raw)[0]
+    items, rest = pd.parse_qcy_items(f.payload)
+    assert rest == b"" and items[0][0] == 0x22
+    eq = pd.parse_parametric_eq(items[0][1])
+    assert eq["index"] == 9 and eq["master_db"] == 0 and eq["slots"] == 2
+    assert eq["bands"][0] == {"hz": 500, "gain_db": 1.0, "q": 1.0, "type": 1}
+    assert eq["bands"][1] == {"hz": 2200, "gain_db": 1.0, "q": 1.0, "type": 1}

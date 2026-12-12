@@ -245,6 +245,22 @@ def parse_qcy_items(raw: bytes) -> tuple[list[tuple[int, bytes]], bytes]:
     return out, raw[at:]
 
 
+def parse_parametric_eq(v: bytes, typed: bool = True) -> dict | None:
+    """QCY parametric EQ (items 20/22/46/47), as PairFree QcyParametric.parse: index, master gain (s16 LE,
+    hundredths of dB), then per band hz (u16 LE), gain (s16 LE, 1/100 dB), Q (u16 LE, 1/100), [type]."""
+    size = 7 if typed else 6
+    if len(v) < 3 + size or (len(v) - 3) % size:
+        return None
+    def u16(at): return v[at] | (v[at + 1] << 8)
+    def s16(at): x = u16(at); return x - 0x10000 if x >= 0x8000 else x
+    bands = []
+    for i in range((len(v) - 3) // size):
+        at = 3 + i * size
+        bands.append({"hz": u16(at), "gain_db": s16(at + 2) / 100, "q": u16(at + 4) / 100,
+                      "type": v[at + 6] if typed else None})
+    return {"index": v[0], "master_db": s16(1) / 100, "slots": len(bands), "bands": bands}
+
+
 def item_name(item: int) -> str:
     return QCY_ITEMS.get(item, (f"UNKNOWN_ITEM_0x{item:02X}", False))[0]
 
@@ -293,7 +309,15 @@ def describe_payload(frame: RcspFrame) -> str:
     p = frame.payload
     if frame.opcode == 0xFF:
         items, rest = parse_qcy_items(p)
-        parts = [f"{item_name(i)}(0x{i:02X})={to_hex(v, '')}" for i, v in items]
+        parts = []
+        for i, v in items:
+            text = f"{item_name(i)}(0x{i:02X})={to_hex(v, '')}"
+            if i in (0x20, 0x22, 0x46, 0x47):
+                eq = parse_parametric_eq(v, typed=i != 0x20)
+                if eq:
+                    text += (f" [EQ index {eq['index']}, master {eq['master_db']:+.2f} dB, "
+                             + "; ".join(f"{b['hz']} Hz {b['gain_db']:+.2f} dB Q{b['q']:.2f} type {b['type']}" for b in eq["bands"]) + "]")
+            parts.append(text)
         if rest:
             parts.append(f"trailing {to_hex(rest, '')}")
         return "QCY items: " + ", ".join(parts) if parts else "QCY custom payload (unparsed)"

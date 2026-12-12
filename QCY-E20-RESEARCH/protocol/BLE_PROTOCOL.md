@@ -94,3 +94,7 @@ interpretation, confidence). Summary:
 | PKT-0008 | tx 0001 | `FE DC BA C0 FF 00 06 02 17 03 03 01 04 EF` | set ANC = transparency (hidden in app) | [V] |
 | PKT-0009 | tx 0001 | `FE DC BA C0 FF 00 04 03 FE 01 17 EF` | read back ANC | [V] |
 | PKT-0010 | rx 0002 | `FE DC BA 00 FF 00 07 00 03 17 03 03 01 04 EF` | ANC = 03 01 04, firmware accepted | [V] |
+| PKT-0011 | tx | `FE DC BA C0 07 00 06 08 FF 00 00 00 10 EF` | sys-info EQ read | [V] |
+| PKT-0012 | rx | `FE DC BA 00 07 00 03 00 08 FF EF` | empty: no sys-info EQ | [V] |
+| PKT-0013 | tx | `FE DC BA C0 FF 00 04 09 FE 01 22 EF` | request item 22 | [V] |
+| PKT-0014 | rx | `FE DC BA 00 FF 00 15 00 09 22 11 09 00 00 F4 01 64 00 64 00 01 98 08 64 00 64 00 01 EF` | param EQ idx 9, 500 Hz & 2200 Hz +1 dB | [V] |

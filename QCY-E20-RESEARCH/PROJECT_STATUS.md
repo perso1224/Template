@@ -9,7 +9,7 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 - [x] Mapped RCSP framing, opcodes, ADV attributes, QCY items, E20 routing
 - [x] Decoded the captured notification (RCSP answer, CUSTOM, status 0, sn 0x16)
 - [x] Python toolkit: decoder, analyzer/DB, comparator, safety gate
-- [x] 34 tests passing (`python3 -m pytest -q tests`)
+- [x] 35 tests passing (`python3 -m pytest -q tests`)
 - [x] Research documents, protocol spec, UUID/command/packet databases
 - [x] iOS Swift sources (not compiled)
 - [x] Firmware feasibility report (no modification)
@@ -17,7 +17,8 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 ## In progress
 - [x] U3: firmware stored transparency 03 01 04 (read-back VERIFIED, OBS-008); audible change reported; user stopped ANC-mode work (satisfied with ANC)
 - [x] U1: sys-info EQ read answered EMPTY (OBS-009), so no JieLi EQ attribute
-- [ ] U2: read parametric EQ item 22
+- [x] U2: parametric EQ item 22 read: index 9, 2 slots 500 Hz/2200 Hz +1 dB (OBS-010)
+- [ ] U2b: preset change in QCY app, then re-read item 22 (learn the write layout)
 - [x] EXP-006 #2: ANC read = 01 05 00 (adaptive ANC on). Custom-tunnel QCY items verified (OBS-007)
 - [x] EXP-006 #1: approved ADV read answered (OBS-006). Channel works, no auth; sleep off, game off, battery 60/30; ANC not an ADV attribute (Q1 answered)
 - [x] Exp. 3 step 1: subscribed to 0002 with QCY app closed → PKT-0003 (earbuds-pushed sys-info 09)
