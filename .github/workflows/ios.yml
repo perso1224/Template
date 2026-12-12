@@ -1,0 +1,185 @@
+name: iOS build (ad hoc .ipa)
+
+# Without signing secrets this only checks that the project compiles.
+# With all signing secrets set it archives and exports an ad hoc signed .ipa as a workflow artifact.
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      HAS_SIGNING: ${{ secrets.P12_BASE64 != '' && secrets.P12_PASSWORD != '' && secrets.PROFILE_APP_BASE64 != '' && secrets.PROFILE_WIDGETS_BASE64 != '' && secrets.TEAM_ID != '' }}
+      BUILD_NUMBER: ${{ github.run_number }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          command -v xcbeautify || brew install xcbeautify
+
+      - name: Install certificate and provisioning profiles
+        if: env.HAS_SIGNING == 'true'
+        env:
+          P12_BASE64: ${{ secrets.P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          PROFILE_APP_BASE64: ${{ secrets.PROFILE_APP_BASE64 }}
+          PROFILE_WIDGETS_BASE64: ${{ secrets.PROFILE_WIDGETS_BASE64 }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          set -euo pipefail
+          decode() { printf '%s' "$1" | tr -d '\r\n\t ' | base64 --decode > "$2"; }
+
+          # --- Certificate into a temporary keychain ---
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          decode "$P12_BASE64" "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          if ! security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"; then
+            echo "::error::P12 içe aktarılamadı. Şifre yanlış olabilir ya da .p12 OpenSSL 3 ile '-legacy' olmadan oluşturulmuş olabilir (KURULUM.md, Adım 3)."
+            exit 1
+          fi
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          echo "Signing identities:"; security find-identity -v -p codesigning "$KEYCHAIN"
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+          # --- Provisioning profiles ---
+          install_profile() { # $1 = base64, $2 = label
+            local f="$RUNNER_TEMP/$2.mobileprovision"
+            decode "$1" "$f"
+            security cms -D -i "$f" > "$RUNNER_TEMP/$2.plist"
+            local uuid; uuid=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/$2.plist")
+            for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+              mkdir -p "$dir"; cp "$f" "$dir/$uuid.mobileprovision"
+            done
+          }
+          pb() { /usr/libexec/PlistBuddy -c "Print :$2" "$RUNNER_TEMP/$1.plist" 2>/dev/null || true; }
+
+          install_profile "$PROFILE_APP_BASE64" app
+          install_profile "$PROFILE_WIDGETS_BASE64" widgets
+
+          APP_ID=$(pb app "Entitlements:application-identifier")
+          WIDGET_ID=$(pb widgets "Entitlements:application-identifier")
+          BUNDLE_ID_PREFIX="${APP_ID#*.}"
+          APP_GROUP_ID=$(pb app "Entitlements:com.apple.security.application-groups:0")
+          WIDGET_GROUP_ID=$(pb widgets "Entitlements:com.apple.security.application-groups:0")
+          DEVICES=$(pb app "ProvisionedDevices" | grep -c '^ ' || true)
+
+          echo "App profile:    $(pb app Name)  →  $APP_ID"
+          echo "Widget profile: $(pb widgets Name)  →  $WIDGET_ID"
+          echo "App Group:      $APP_GROUP_ID"
+          echo "Devices in app profile: $DEVICES"
+
+          fail=0
+          [[ "$APP_ID" == "$TEAM_ID."* ]] || { echo "::error::Uygulama profilinin Team ID'si ($APP_ID) TEAM_ID secret'ı ile eşleşmiyor."; fail=1; }
+          [[ "$WIDGET_ID" == "$TEAM_ID.$BUNDLE_ID_PREFIX.widgets" ]] || { echo "::error::Widget profili '$TEAM_ID.$BUNDLE_ID_PREFIX.widgets' kimliği için olmalı, ama '$WIDGET_ID' için."; fail=1; }
+          [[ -n "$APP_GROUP_ID" ]] || { echo "::error::Uygulama App ID'sinde App Groups açık değil ya da gruba bağlı değil. Profili yeniden oluştur."; fail=1; }
+          [[ "$APP_GROUP_ID" == "$WIDGET_GROUP_ID" ]] || { echo "::error::Uygulama ve widget profillerindeki App Group farklı ($APP_GROUP_ID / $WIDGET_GROUP_ID)."; fail=1; }
+          [[ "$DEVICES" -gt 0 ]] || { echo "::error::Profilde kayıtlı cihaz yok. Ad Hoc profil oluşturup iPhone'u seçmelisin."; fail=1; }
+          [[ $fail -eq 0 ]] || exit 1
+
+          {
+            echo "TEAM_ID=$TEAM_ID"
+            echo "BUNDLE_ID_PREFIX=$BUNDLE_ID_PREFIX"
+            echo "APP_GROUP_ID=$APP_GROUP_ID"
+            echo "APP_PROFILE_NAME=$(pb app Name)"
+            echo "WIDGET_PROFILE_NAME=$(pb widgets Name)"
+          } >> "$GITHUB_ENV"
+
+      - name: Placeholder identifiers (compile check only)
+        if: env.HAS_SIGNING != 'true'
+        run: |
+          echo "::notice::İmzalama secret'ları eksik: yalnızca derleme kontrolü yapılıyor (.ipa üretilmeyecek). KURULUM.md'ye bak."
+          {
+            echo "TEAM_ID="
+            echo "BUNDLE_ID_PREFIX=com.example.fisilti"
+            echo "APP_GROUP_ID=group.com.example.fisilti"
+            echo "APP_PROFILE_NAME="
+            echo "WIDGET_PROFILE_NAME="
+          } >> "$GITHUB_ENV"
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Compile check (unsigned)
+        if: env.HAS_SIGNING != 'true'
+        run: |
+          set -o pipefail
+          xcodebuild -project Fisilti.xcodeproj -scheme Fisilti -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | xcbeautify --renderer github-actions
+
+      - name: Archive (signed)
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild -project Fisilti.xcodeproj -scheme Fisilti -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Fisilti.xcarchive" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN" \
+            archive | xcbeautify --renderer github-actions
+
+      - name: Export ad hoc .ipa
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          set -euo pipefail
+          XCODE_MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          METHOD=$([ "$XCODE_MAJOR" -ge 16 ] && echo release-testing || echo ad-hoc)
+          python3 - "$RUNNER_TEMP/ExportOptions.plist" "$METHOD" <<'PY'
+          import os, plistlib, sys
+          path, method = sys.argv[1], sys.argv[2]
+          prefix = os.environ["BUNDLE_ID_PREFIX"]
+          plistlib.dump({
+              "method": method,
+              "teamID": os.environ["TEAM_ID"],
+              "signingStyle": "manual",
+              "signingCertificate": "Apple Distribution",
+              "provisioningProfiles": {
+                  prefix: os.environ["APP_PROFILE_NAME"],
+                  prefix + ".widgets": os.environ["WIDGET_PROFILE_NAME"],
+              },
+              "thinning": "<none>",
+              "stripSwiftSymbols": True,
+          }, open(path, "wb"))
+          PY
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Fisilti.xcarchive" \
+            -exportPath "$GITHUB_WORKSPACE/build/ipa" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          ls -la build/ipa
+
+      - name: Upload .ipa
+        if: env.HAS_SIGNING == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fisilti-${{ github.run_number }}-ipa
+          path: build/ipa/*.ipa
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Clean up signing material
+        if: always()
+        run: |
+          [ -n "${KEYCHAIN:-}" ] && security delete-keychain "$KEYCHAIN" || true
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision \
+                "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision \
+                "$RUNNER_TEMP"/*.mobileprovision "$RUNNER_TEMP"/*.plist || true
