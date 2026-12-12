@@ -15,7 +15,8 @@ Last update: 2026-12-12 23:30 (Exp. 3 step 1 analysed)
 - [x] Firmware feasibility report (no modification)
 
 ## In progress
-- [x] U3: firmware stored transparency 03 01 04 (read-back VERIFIED, OBS-008); audible check + restore pending
+- [x] U3: firmware stored transparency 03 01 04 (read-back VERIFIED, OBS-008); audible change reported; user stopped ANC-mode work (satisfied with ANC)
+- [ ] U1/U2 EQ: read current EQ (sys-info attr 4), then custom curve
 - [x] EXP-006 #2: ANC read = 01 05 00 (adaptive ANC on). Custom-tunnel QCY items verified (OBS-007)
 - [x] EXP-006 #1: approved ADV read answered (OBS-006). Channel works, no auth; sleep off, game off, battery 60/30; ANC not an ADV attribute (Q1 answered)
 - [x] Exp. 3 step 1: subscribed to 0002 with QCY app closed → PKT-0003 (earbuds-pushed sys-info 09)
