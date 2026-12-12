@@ -1561,6 +1561,107 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0018",
+      "timestamp": "2026-12-12T23:53 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002",
+      "raw_hex": "FE DC BA 00 FF 00 07 00 0D 17 03 03 01 04 EF",
+      "length": 15,
+      "trigger": "Read-back after the restore attempt (read sn 0x0D)",
+      "experiment": "RECOVERY (OBS-012)",
+      "interpretation": "RCSP answer CUSTOM (QCY items inside RCSP) sn=13 status=0 payload=[17 03 03 01 04]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "ANC still 03 01 04 (transparency). Either the restore write (sn 0x0C) was not sent or the firmware ignored it. QCY app still cannot turn ANC on. Next: off (02 00 00) then adaptive (01 05 00), then read.",
+      "decoded": {
+        "raw": "FE DC BA 00 FF 00 07 00 0D 17 03 03 01 04 EF",
+        "length": 15,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 13,
+            "status": 0,
+            "payload": "17 03 03 01 04",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 07",
+                "meaning": "7 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "0D",
+                "meaning": "sequence number 13 (0x0D) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 5,
+                "name": "payload",
+                "raw": "17 03 03 01 04",
+                "meaning": "QCY items: ANC_SETTING(0x17)=030104",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 14,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }

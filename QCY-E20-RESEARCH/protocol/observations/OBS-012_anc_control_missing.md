@@ -7,3 +7,7 @@ Most likely cause (HYPOTHESIS, high): the U3 test left ANC item 17 at `03 01 04`
 Recovery plan: write `FE DC BA C0 FF 00 06 0C 17 03 01 05 00 EF` (original value, recorded in OBS-007), then read back with `FE DC BA C0 FF 00 04 0D FE 01 17 EF`. Fallback: earbuds into the case, lid closed for 10 s.
 
 Lesson: after any write of a value outside the app's panel, confirm the restore by read-back before moving to another topic. Added to the write policy.
+
+## 23:53 read-back
+`FE DC BA 00 FF 00 07 00 0D 17 03 03 01 04 EF`: ANC is **still 03 01 04**. This confirms the cause hypothesis: the stuck state is transparency. Whether the restore write was sent is unclear (nRF shows only the last write).
+Next: off `02 00 00` (sn 0E) → adaptive `01 05 00` (sn 0F) → read (sn 10). Fallback: case reset.
