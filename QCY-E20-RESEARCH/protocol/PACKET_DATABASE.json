@@ -979,6 +979,107 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0012",
+      "timestamp": "2026-12-12T23:36 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "rx",
+      "characteristic": "A002/0002",
+      "raw_hex": "FE DC BA 00 07 00 03 00 08 FF EF",
+      "length": 11,
+      "trigger": "Answer to PKT-0011 (EQ sys-info read)",
+      "experiment": "U1 EQ read",
+      "interpretation": "RCSP answer GET_SYS_INFO sn=8 status=0 payload=[FF]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Value typed by the user from nRF Log. Status 0, function FF, NO attributes: the E20 does not report JieLi sys-info EQ (attr 4). EQ must use another route, most likely QCY parametric item 22 (panel has parametric presets). Same pattern as PairFree issue #75 (older JieLi EQ never shown).",
+      "decoded": {
+        "raw": "FE DC BA 00 07 00 03 00 08 FF EF",
+        "length": 11,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "answer",
+            "wants_answer": false,
+            "opcode": "0x07",
+            "opcode_name": "GET_SYS_INFO",
+            "sn": 8,
+            "status": 0,
+            "payload": "FF",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "00",
+                "meaning": "bit7 command=False, bit6 answer_wanted=False; this is an ANSWER (response) frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "07",
+                "meaning": "GET_SYS_INFO",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 03",
+                "meaning": "3 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "status",
+                "raw": "00",
+                "meaning": "success",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 1,
+                "name": "sn",
+                "raw": "08",
+                "meaning": "sequence number 8 (0x08) of the command being answered",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 9,
+                "length": 1,
+                "name": "payload",
+                "raw": "FF",
+                "meaning": "sys-info function 0xFF: ",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 10,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "n/a (answer)"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }
