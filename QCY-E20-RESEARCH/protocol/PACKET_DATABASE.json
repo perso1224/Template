@@ -886,6 +886,99 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0011",
+      "timestamp": "2026-12-12T23:36 (phone clock, local)",
+      "timestamp_source": "user-reported",
+      "direction": "tx",
+      "characteristic": "A002/0001 (Write Without Response)",
+      "raw_hex": "FE DC BA C0 07 00 06 08 FF 00 00 00 10 EF",
+      "length": 14,
+      "trigger": "EQ sys-info read",
+      "experiment": "U1 EQ read (user-approved)",
+      "interpretation": "RCSP command GET_SYS_INFO sn=8 payload=[FF 00 00 00 10]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "Answer started FE DC BA 00 07 00 ... but nRF truncated it on screen; full value requested from user via copy button.",
+      "decoded": {
+        "raw": "FE DC BA C0 07 00 06 08 FF 00 00 00 10 EF",
+        "length": 14,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "command",
+            "wants_answer": true,
+            "opcode": "0x07",
+            "opcode_name": "GET_SYS_INFO",
+            "sn": 8,
+            "status": null,
+            "payload": "FF 00 00 00 10",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "C0",
+                "meaning": "bit7 command=True, bit6 answer_wanted=True; this is a COMMAND frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "07",
+                "meaning": "GET_SYS_INFO",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 06",
+                "meaning": "6 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "sn",
+                "raw": "08",
+                "meaning": "sequence number 8 (0x08)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 5,
+                "name": "payload",
+                "raw": "FF 00 00 00 10",
+                "meaning": "sys-info read: function 0xFF, mask 00000010",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 13,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "read_only"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }
