@@ -15,3 +15,10 @@ Next: off `02 00 00` (sn 0E) → adaptive `01 05 00` (sn 0F) → read (sn 10). F
 ## 23:55 read-back after off and adaptive writes
 `FE DC BA 00 FF 00 07 00 10 17 03 03 01 04 EF`: **still 03 01 04**. The write answers were not seen, so it is UNKNOWN whether the firmware rejected the writes (non-zero status) or accepted and ignored them.
 Next: (1) case power-cycle, then read; (2) if still stuck, send the adaptive write alone and screenshot 0002 at once to see its answer status.
+
+## Resolution (2026-12-13, just after 00:00)
+Case power-cycle (earbuds in case, lid closed about 30 s) → **ANC control back in the QCY app** (user: "anc geldi sorun yok", ANC is back, no problem). No commands were needed.
+Findings:
+- A transparency write (03 01 04) can leave the E20 in a state that later item-17 writes do not change, and the QCY app cannot control. A power-cycle clears it. (VERIFIED, single occurrence)
+- Whether the off/adaptive writes were rejected or never sent stays UNKNOWN.
+Rule added: **do not write ANC mode 3 to the E20 again** unless a reliable restore is proven first. Recovery procedure: case power-cycle.
