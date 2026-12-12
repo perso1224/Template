@@ -14,3 +14,13 @@
 
 Restore pending: `FE DC BA C0 FF 00 06 04 17 03 01 05 00 EF` (original 01 05 00).
 Caution: the firmware stored a value it might not implement. Treat as unlocked only after an audible confirmation.
+
+## Listening report (user, after 23:32)
+Turkish, verbatim: "sesin hafifledigini hisettim sadece komutu girdikten sonra" ("I felt the sound get lighter, only after entering the command").
+
+| Claim | Confidence |
+|-------|------------|
+| Writing 03 01 04 changed the acoustic state (the firmware acted on it, not just stored it) | VERIFIED (subjective, single listener, right after the write) |
+| The new state is real transparency (outside sound passed through) rather than plain "ANC off" | UNKNOWN; "lighter" also fits ANC pressure disappearing |
+
+Next test to separate them: A/B between ANC off (`02 00 00`, panel value) and transparency (`03 01 04`), listening to the same outside sound; then restore `01 05 00`.
