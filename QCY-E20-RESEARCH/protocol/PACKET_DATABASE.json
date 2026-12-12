@@ -1468,6 +1468,99 @@
         "leftover": "",
         "warnings": []
       }
+    },
+    {
+      "id": "PKT-0017",
+      "timestamp": "2026-12-12 ~23:55 (approx., user did not report time)",
+      "timestamp_source": "user-reported",
+      "direction": "tx",
+      "characteristic": "A002/0001 (Write Without Response)",
+      "raw_hex": "FE DC BA C0 FF 00 4C 0B 22 49 FF 18 FC 19 00 00 00 32 00 00 32 00 20 03 3C 00 02 D7 00 AA FB 50 00 02 38 02 40 FC 32 00 02 2D 06 B0 FF 64 00 02 B1 09 B6 03 82 00 02 D0 11 80 02 64 00 02 01 18 26 02 4A 01 02 C4 22 84 03 96 00 03 5F 54 00 00 46 00 02 EF",
+      "length": 84,
+      "trigger": "User wrote the Adaptive + Bass v1 EQ",
+      "experiment": "U2c Adaptive + Bass v1 (user-approved by sending)",
+      "interpretation": "RCSP command CUSTOM (QCY items inside RCSP) sn=11 payload=[22 49 FF 18 FC 19 00 00 00 32 00 00 32 00 20 03 3C 00 02 D7 00 AA FB 50 00 02 38 02 40 FC 32 00 02 2D 06 B0 FF 64 00 02 B1 09 B6 03 82 00 02 D0 11 80 02 64 00 02 01 18 26 02 4A 01 02 C4 22 84 03 96 00 03 5F 54 00 00 46 00 02]",
+      "confidence": "VERIFIED",
+      "source": "nRF Connect for Mobile (iOS) screenshot",
+      "notes": "User verdict: 'yok bu kotu oldu' (no, this turned out bad). No read-back captured. Reason not yet given.",
+      "decoded": {
+        "raw": "FE DC BA C0 FF 00 4C 0B 22 49 FF 18 FC 19 00 00 00 32 00 00 32 00 20 03 3C 00 02 D7 00 AA FB 50 00 02 38 02 40 FC 32 00 02 2D 06 B0 FF 64 00 02 B1 09 B6 03 82 00 02 D0 11 80 02 64 00 02 01 18 26 02 4A 01 02 C4 22 84 03 96 00 03 5F 54 00 00 46 00 02 EF",
+        "length": 84,
+        "protocol": "JieLi RCSP",
+        "frames": [
+          {
+            "offset": 0,
+            "type": "command",
+            "wants_answer": true,
+            "opcode": "0xFF",
+            "opcode_name": "CUSTOM (QCY items inside RCSP)",
+            "sn": 11,
+            "status": null,
+            "payload": "22 49 FF 18 FC 19 00 00 00 32 00 00 32 00 20 03 3C 00 02 D7 00 AA FB 50 00 02 38 02 40 FC 32 00 02 2D 06 B0 FF 64 00 02 B1 09 B6 03 82 00 02 D0 11 80 02 64 00 02 01 18 26 02 4A 01 02 C4 22 84 03 96 00 03 5F 54 00 00 46 00 02",
+            "fields": [
+              {
+                "offset": 0,
+                "length": 3,
+                "name": "head",
+                "raw": "FE DC BA",
+                "meaning": "RCSP frame start FE DC BA",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 3,
+                "length": 1,
+                "name": "flags",
+                "raw": "C0",
+                "meaning": "bit7 command=True, bit6 answer_wanted=True; this is a COMMAND frame",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 4,
+                "length": 1,
+                "name": "opcode",
+                "raw": "FF",
+                "meaning": "CUSTOM (QCY items inside RCSP)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 5,
+                "length": 2,
+                "name": "param_length",
+                "raw": "00 4C",
+                "meaning": "76 parameter byte(s), big-endian",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 7,
+                "length": 1,
+                "name": "sn",
+                "raw": "0B",
+                "meaning": "sequence number 11 (0x0B)",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 8,
+                "length": 75,
+                "name": "payload",
+                "raw": "22 49 FF 18 FC 19 00 00 00 32 00 00 32 00 20 03 3C 00 02 D7 00 AA FB 50 00 02 38 02 40 FC 32 00 02 2D 06 B0 FF 64 00 02 B1 09 B6 03 82 00 02 D0 11 80 02 64 00 02 01 18 26 02 4A 01 02 C4 22 84 03 96 00 03 5F 54 00 00 46 00 02",
+                "meaning": "QCY items: MULTI_EQ_2(0x22)=FF18FC19000000320000320020033C0002D700AAFB500002380240FC3200022D06B0FF640002B109B603820002D0118002640002011826024A0102C42284039600035F540000460002 [EQ index 255, master -10.00 dB, 25 Hz +0.00 dB Q0.50 type 0; 50 Hz +8.00 dB Q0.60 type 2; 215 Hz -11.10 dB Q0.80 type 2; 568 Hz -9.60 dB Q0.50 type 2; 1581 Hz -0.80 dB Q1.00 type 2; 2481 Hz +9.50 dB Q1.30 type 2; 4560 Hz +6.40 dB Q1.00 type 2; 6145 Hz +5.50 dB Q3.30 type 2; 8900 Hz +9.00 dB Q1.50 type 3; 21599 Hz +0.00 dB Q0.70 type 2]",
+                "confidence": "SOURCE"
+              },
+              {
+                "offset": 83,
+                "length": 1,
+                "name": "end",
+                "raw": "EF",
+                "meaning": "RCSP frame end EF",
+                "confidence": "SOURCE"
+              }
+            ],
+            "safety": "setting_write"
+          }
+        ],
+        "leftover": "",
+        "warnings": []
+      }
     }
   ]
 }

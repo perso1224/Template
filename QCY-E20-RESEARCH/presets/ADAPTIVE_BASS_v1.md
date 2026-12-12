@@ -29,3 +29,8 @@ FEDCBAC0FF004C0B2249FF18FC19000000320000320020033C0002D700AAFB500002380240FC3200
 ```
 Restore: choose "Adaptive Audio" in the QCY app.
 Status: proposed, not yet sent.
+
+## Result (2026-12-12)
+Sent by the user. Verdict: **"yok bu kotu oldu"** (it sounds bad). No read-back.
+Status: **rejected**. Restore: Adaptive Audio in the QCY app.
+Hypotheses (unverified): (a) index 9 runs firmware-side adaptive processing that a static curve cannot copy; (b) +8 dB at 50 Hz is boomy or distorts on this driver; (c) the custom index 255 is handled differently from preset ids.
