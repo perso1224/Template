@@ -54,7 +54,7 @@ PAPER_SHIFT = 16.0        # her çakıştan sonra kağıt kayar
 CUT_Z = ZS + 0.3
 
 # --- basma döngüleri ------------------------------------------------------------------------
-# phonk vuruş ızgarası: tüm çakışlar (tel kağıda oturduğu an) bir kick'e denk gelir
+# müzik vuruş ızgarası: tüm çakışlar (tel kağıda oturduğu an) bir kick'e denk gelir
 import json as _json  # noqa: E402
 import os as _os  # noqa: E402
 

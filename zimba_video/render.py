@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""'Zımba nasıl çalışır?' — kesitli 3B piksel-art video, phonk kick'lerine tepki veren efektler."""
+"""'Zımba nasıl çalışır?' — kesitli 3B piksel-art video, atari müziğinin kick'lerine tepki veren efektler."""
 import importlib.util
 import json
 import math
@@ -27,7 +27,7 @@ W, H = 360, 640
 OY = 380
 ZS = zbt.ZS
 
-# ---- canlı palet (phonk: gece moru + neon)
+# ---- canlı palet (gece moru + neon)
 ARM = (255, 40, 90)
 ARM_CAP = (200, 20, 70)
 MAG = (200, 210, 245)

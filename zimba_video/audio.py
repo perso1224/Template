@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Zımba videosu sesi: ElevenLabs phonk (vuruşa hizalı 35 sn, beatmap.py) + ElevenLabs efektleri."""
+"""Zımba videosu sesi: atari (chiptune) müziği, görüntünün vuruş ızgarasında (beatmap.py) + ElevenLabs efektleri."""
 import os
 import subprocess
 import sys
@@ -49,17 +49,89 @@ def fit(sig, dur):
     return np.stack([np.interp(x, np.arange(len(sig)), sig[:, c]) for c in (0, 1)], 1)
 
 
-# ----------------------------------------------------------------- phonk
-mus = np.load(os.path.join(HERE, 'sfx', 'phonk_35.npy')).astype(np.float64)[:N]
-# geçişlerde ve ağır çekim bükülme anında müziği biraz kıs (sidechain gibi), çakışlarda nefes
-env = np.ones(N)
-for c in zbt.MECH_CYCLES + zbt.DESK_CYCLES:
-    i = int(c[1] * SR)
-    k = int(0.18 * SR)
-    if 0 <= i < N - k:
-        env[i:i + k] = np.minimum(env[i:i + k], 0.55 + 0.45 * np.linspace(0, 1, k))
-L += mus[:, 0] * env * 0.8
-R += mus[:, 1] * env * 0.8
+# ----------------------------------------------------------------- atari müziği (130 bpm, kick'ler görüntüyle aynı ızgarada)
+sys.path.insert(0, os.path.join(HERE, '..', 'kilit_video'))
+import music as MU  # noqa: E402
+import beatmap as BM  # noqa: E402
+
+
+class Gate:
+    def __init__(self, mx, a, b):
+        self.mx, self.a, self.b = mx, a, b
+
+    def put(self, sig, t, g=1.0, pan=0.0):
+        if t is None or t < self.a - 1e-4 or t >= self.b:
+            return
+        n = int((self.b - t) * SR)
+        self.mx.put(sig[:max(1, n)], t, g, pan)
+
+
+def bar_start(t):
+    """t'den önceki/eşit ölçü başı (4 vuruş) — snare ve akorlar ölçüye otursun"""
+    k = np.floor((t - BM.PH) / (4 * BM.P) + 1e-6)
+    return BM.PH + k * 4 * BM.P
+
+
+def sec(t0, t1, chords, **kw):
+    a = bar_start(t0)
+    clk = MU.Clock(a, t1 + 4 * BM.P, BM.BPM)
+    MU.groove(Gate(mx, max(t0, BM.PH - 1e-3), t1), clk, chords, **kw)
+    return clk
+
+
+mx = MU.Mix(N)
+C, G, Am, F, Dm, E, Em = (48, 'maj'), (43, 'maj'), (45, 'min'), (41, 'maj'), (50, 'min'), (40, 'maj'), (40, 'min')
+LEAD = [(0, 76, .5), (.5, 79, .5), (1, 84, .5), (1.5, 83, .5), (2, 79, 1), (3, 76, .5), (3.5, 74, .5),
+        (4, 76, .5), (4.5, 79, .5), (5, 81, .5), (5.5, 83, .5), (6, 84, 1.5), (7.5, 83, .5)]
+LEADS = [(x + 8 * k, n, l) for k in range(8) for x, n, l in LEAD]
+S0 = BM.SECTIONS
+
+# 0) giriş: masa, ilk çakış
+sec(0.0, 2.6, [C, G, Am, F], bars=2, lead=LEADS, lead_g=0.09, arp=0.25, arp_g=0.045, drums='four', dr_g=0.9)
+MU.riser(mx, 2.6, 3.55)
+MU.drum_fill(mx, 2.8, 3.6, 0.7)
+# 1) içine bakalım: merak
+sec(3.6, 8.4, [Am, F, C, G], bars=4, arp=0.25, arp_g=0.05, bass='4', bass_g=0.12, drums='tense', dr_g=0.8)
+# 2) basınca (ağır çekim): gerilim, vuruş vuruş yükselen ton
+sec(8.4, zbt._I, [Dm, Dm, E, E], bars=4, arp=0.25, arp_g=0.045, bass='8', bass_g=0.12, drums='tense', dr_g=0.75,
+    tr=lambda b: int(b // 8))
+MU.riser(mx, zbt._I - 1.6, zbt._I - 0.02, 60, 90, 0.05)
+mx.put(MU.crash(), zbt._I, 0.16)
+mx.put(MU.kick(), zbt._I, 0.6)
+MU.jingle(mx, zbt._I, [72, 76, 79, 84], 0.06, 0.07, 0.4)
+# 3) örs büker / bırakınca: ağır çekim, minör ve yumuşak
+sec(zbt._I, 19.0, [Am, Em, F, E], bars=4, arp=0.5, arp_g=0.045, bass='4', bass_g=0.11, drums='hats', dr_g=0.9,
+    pad=True)
+# 4) sonuç
+sec(19.0, 22.9, [C, Am, F, G], bars=4, arp=0.25, arp_g=0.05, bass='8', bass_g=0.13, drums='four', dr_g=0.9)
+mx.put(MU.crash(), BM.PH + round((22.9 - BM.PH) / BM.P) * BM.P, 0.12)
+
+
+# 5) hepsi bir arada: her hızlanmada ton yükselir
+
+
+def stage(t):
+    k = 0
+    for a, d in zbt.ACC:
+        if t >= a - 0.05:
+            k = int(round(np.log2(zbt.ACC[0][1] / d)))
+    return k
+
+
+A5 = bar_start(22.9)
+clk5 = sec(22.9, 30.4, [C, G, Am, F], bars=4, arp=0.25, arp_g=0.05, bass='8', bass_g=0.15, drums='full',
+           lead=LEADS, lead_g=0.08, tr=lambda b: 2 * stage(A5 + b * BM.P))
+for a, d in zbt.ACC[1:]:
+    if d != zbt.ACC[zbt.ACC.index((a, d)) - 1][1]:
+        mx.put(MU.crash(), a, 0.12)
+MU.jingle(mx, 29.9, [84, 88, 91, 96], 0.07, 0.08, 0.4)
+MU.riser(mx, 30.4, 31.2, 96, 60, 0.05)
+# 6) masa + döngü (giriş teması)
+sec(31.2, zbt.DUR, [C, G, Am, F], bars=2, lead=LEADS, lead_g=0.09, arp=0.25, arp_g=0.045, drums='four', dr_g=0.9)
+
+mus = np.round(np.stack([mx.L, mx.R], 1) * 64) / 64
+L += mus[:, 0] * 1.1
+R += mus[:, 1] * 1.1
 
 S = {k: load(k + '.mp3') for k in ('staple', 'crunch', 'spring', 'whoosh', 'sparkle', 'clack')}
 
@@ -80,7 +152,7 @@ for t0, t1, txt, wp, off in zbt.LABELS:
     add(S['sparkle'], t0, 0.15, pan=0.2)
 
 st = np.stack([L, R], 1)
-st = np.tanh(st * 1.15)
+st = np.tanh(st * 1.8)
 st = st / np.max(np.abs(st)) * 0.9
 fade = np.minimum(1, np.minimum(tt / 0.02, (zbt.DUR - tt) / 0.25))[:, None]
 st = st * fade

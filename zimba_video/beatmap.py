@@ -1,78 +1,56 @@
 # -*- coding: utf-8 -*-
-"""Phonk müziğini 35 sn'ye vuruşa hizalı uzatır, kick zamanlarını ve vuruş ızgarasını kicks.json'a yazar."""
+"""Atari müziğinin vuruş ızgarası (130 bpm). Görüntüdeki kick efektleri ve zımba çakışları bu ızgaraya oturur.
+`python3 beatmap.py` -> kicks.json"""
 import json
 import os
-import subprocess
-import sys
-
-import numpy as np
-from scipy.signal import butter, find_peaks, sosfilt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SR = 44100
 DUR = 35.0
+BPM = 130.0
+P = 60.0 / BPM
+PH = 0.101           # ilk vuruş
+
+# bölümler: (başlangıç, bitiş, davul türü, kick şiddeti) — audio.py aynı tabloyu kullanır
+SECTIONS = [
+    (0.0, 2.6, 'four', 0.9),      # giriş
+    (2.6, 3.6, 'fill', 0.8),      # içe geçiş
+    (3.6, 8.4, 'tense', 0.7),     # içine bakalım
+    (8.4, 13.49, 'tense', 0.6),   # ağır çekim basış (gerilim)
+    (13.49, 19.0, 'hats', 0.5),   # ağır çekim bükülme / bırakınca
+    (19.0, 22.9, 'four', 0.85),   # sonuç
+    (22.9, 30.4, 'full', 1.0),    # hepsi bir arada
+    (30.4, 31.2, 'fill', 0.8),    # dışarı
+    (31.2, 35.0, 'four', 0.9),    # masa + döngü
+]
 
 
-def load(p):
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'],
-                         capture_output=True, check=True).stdout
-    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+def section(t):
+    for s in SECTIONS:
+        if s[0] <= t < s[1]:
+            return s
+    return SECTIONS[-1]
 
 
-def onset(x):
-    m = x.mean(1)
-    lo = sosfilt(butter(4, [35, 110], 'band', fs=SR, output='sos'), m)
-    hop = 128
-    n = len(lo) // hop
-    e = np.sqrt(np.mean(lo[:n * hop].reshape(n, hop) ** 2, 1))
-    on = np.maximum(0, np.diff(e, prepend=0))
-    return on / on.max(), np.arange(n) * hop / SR
+def beats():
+    out = []
+    i = 0
+    while PH + i * P < DUR:
+        out.append(PH + i * P)
+        i += 1
+    return out
 
 
-def grid_fit(on, tt, lim):
-    m = tt < lim
-    best = None
-    for p in np.linspace(0.40, 0.50, 2000):
-        z = np.sum(on[m] * np.exp(2j * np.pi * tt[m] / p))
-        if best is None or abs(z) > best[0]:
-            best = (abs(z), p, (np.angle(z) / (2 * np.pi) * p) % p)
-    return best[1], best[2]
+def strength(i, t):
+    _, _, kind, s = section(t)
+    if kind == 'hats' and i % 4:
+        return 0.35
+    acc = 1.0 if i % 4 == 0 else (0.85 if i % 4 == 2 else 0.7)
+    return max(0.35, min(1.0, s * acc))
 
 
-x = load(os.path.join(HERE, 'sfx', sys.argv[1] if len(sys.argv) > 1 else 'phonk_chip.mp3'))
-on, tt = onset(x)
-P, PH = grid_fit(on, tt, 29.5)
-print('periyot %.4f bpm %.2f faz %.3f' % (P, 60 / P, PH))
-bar = 4 * P
-# müziğin bittiği yerden önceki son ölçü başı
-e = np.sqrt(np.mean(x.reshape(-1, 441, 2)[:, :, :].mean(2) ** 2, 1))
-end_i = np.nonzero(e > 0.3 * np.median(e[:2000]))[0][-1] * 441 / SR
-cut = PH + np.floor((min(end_i, 29.6) - PH) / bar) * bar
-src = PH + bar * 0      # döngü kaynağı: ilk ölçü başı
-need = DUR - cut
-out = np.zeros((int(DUR * SR), 2))
-a = int(cut * SR)
-out[:a] = x[:a]
-seg = x[int(src * SR):int(src * SR) + int(need * SR) + 1]
-xf = int(0.02 * SR)
-r = np.linspace(0, 1, xf)[:, None]
-out[a - xf:a] = out[a - xf:a] * (1 - r) + x[int(src * SR) - xf:int(src * SR)] * r if src * SR > xf else out[a - xf:a]
-out[a:a + len(seg)] = seg[:len(out) - a]
-print('kesme %.3f, döngü %.3f..' % (cut, src))
-out /= np.max(np.abs(out)) + 1e-9
-np.save(os.path.join(HERE, 'sfx', 'phonk_35.npy'), out.astype(np.float32))
-beats = [float(PH + i * P) for i in range(int(DUR / P) + 2)]
-beats = [b for b in beats if b < cut - 1e-3] + [float(cut + i * P) for i in range(int(need / P) + 2)]
-beats = [b for b in beats if b < DUR]
-on2, tt2 = onset(out)
-hop_t = tt2[1]
-st = []
-for b in beats:
-    i = int(b / hop_t)
-    st.append(float(on2[max(0, i - 4):i + 5].max()))
-st = np.array(st)
-st = np.clip(st / np.percentile(st, 80), 0.35, 1.0)
-k2, s2 = np.array(beats), st
-json.dump({'kicks': [float(v) for v in k2], 'strength': [float(v) for v in s2], 'period': P, 'phase': PH,
-           'beats': beats, 'cut': float(cut)}, open(os.path.join(HERE, 'kicks.json'), 'w'))
-print('kick', len(k2))
+if __name__ == '__main__':
+    b = beats()
+    st = [strength(i, t) for i, t in enumerate(b)]
+    json.dump({'kicks': b, 'strength': st, 'period': P, 'phase': PH, 'beats': b, 'cut': DUR},
+              open(os.path.join(HERE, 'kicks.json'), 'w'))
+    print('vuruş', len(b), 'periyot %.4f' % P)
