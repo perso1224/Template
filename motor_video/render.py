@@ -62,18 +62,24 @@ def hsh(*a):
 
 
 def text(d, xy, s, font, fill, stroke_width=0, stroke_fill=None):
-    """PressStart2P'de büyük İ küçük i gibi göründüğü için: I + üst nokta"""
+    """PressStart2P'de büyük İ ve Ö küçük harf gibi göründüğü için: I / O + elle çizilen noktalar"""
     x, y = xy
-    d.text((x, y), s.replace('İ', 'I'), font=font, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
+    plain = s.replace('İ', 'I').replace('Ö', 'O')
+    d.text((x, y), plain, font=font, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
     sz = font.size
     u = max(1, sz // 8)
     for i, ch in enumerate(s):
-        if ch == 'İ':
-            px = x + font.getlength(s[:i].replace('İ', 'I')) + 2 * u
-            py = y - 2 * u - u
+        if ch not in 'İÖ':
+            continue
+        x0 = x + font.getlength(plain[:i])
+        dots = [(2 * u, 3 * u)] if ch == 'İ' else [(1 * u, 2 * u), (5 * u, 2 * u)]
+        py = y - 3 * u
+        for ox, w in dots:
+            px = x0 + ox
             if stroke_width:
-                d.rectangle([px - stroke_width, py - stroke_width, px + 3 * u - 1 + stroke_width, py + 2 * u - 1 + stroke_width], fill=stroke_fill)
-            d.rectangle([px, py, px + 3 * u - 1, py + 2 * u - 1], fill=fill)
+                d.rectangle([px - stroke_width, py - stroke_width, px + w - 1 + stroke_width,
+                             py + 2 * u - 1 + stroke_width], fill=stroke_fill)
+            d.rectangle([px, py, px + w - 1, py + 2 * u - 1], fill=fill)
 
 
 class Cam:
