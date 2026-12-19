@@ -64,15 +64,15 @@ def hsh(*a):
 def text(d, xy, s, font, fill, stroke_width=0, stroke_fill=None):
     """PressStart2P'de büyük İ ve Ö küçük harf gibi göründüğü için: I / O + elle çizilen noktalar"""
     x, y = xy
-    plain = s.replace('İ', 'I').replace('Ö', 'O')
+    plain = s.replace('İ', 'I').replace('Ö', 'O').replace('Ğ', 'G')
     d.text((x, y), plain, font=font, fill=fill, stroke_width=stroke_width, stroke_fill=stroke_fill)
     sz = font.size
     u = max(1, sz // 8)
     for i, ch in enumerate(s):
-        if ch not in 'İÖ':
+        if ch not in 'İÖĞ':
             continue
         x0 = x + font.getlength(plain[:i])
-        dots = [(2 * u, 3 * u)] if ch == 'İ' else [(1 * u, 2 * u), (5 * u, 2 * u)]
+        dots = {'İ': [(2 * u, 3 * u)], 'Ö': [(1 * u, 2 * u), (5 * u, 2 * u)], 'Ğ': [(1 * u, 6 * u)]}[ch]
         py = y - 3 * u
         for ox, w in dots:
             px = x0 + ox
