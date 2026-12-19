@@ -210,21 +210,11 @@ for k in range(5):
 for k, f in enumerate((784, 988, 1175, 1568)):
     add(bell(f, 1.4), 32.0 + k * 0.09, 0.16)
 
-# çiptün bas ritmi (kilit sahnesi)
-beat = 0.25
-seq = [55, 82.4, 65.4, 82.4, 49, 73.4, 58.3, 73.4]
-t = 0.0
-k = 0
-while t < tl.T_OUT0 + 0.3:
-    f = seq[(k // 2) % len(seq)] * (2 if t > tl.CYC_T0 + 2.4 else 1) * (1 if k % 2 == 0 else 2)
-    n = int(beat * SR)
-    x = np.arange(n) / SR
-    tri = 2 * np.abs(2 * ((f * x) % 1.0) - 1) - 1
-    add(tri * env(n, 0.003, beat * 0.45), t, 0.15)
-    if k % 4 == 2:
-        add(flt(noise(0.05), 6000, 'high') * env(int(0.05 * SR), 0.0005, 0.012), t, 0.05)
-    t += beat
-    k += 1
+# atari müziği (sahnelere göre bestelenmiş)
+import music
+mus = music.compose(N)
+L += mus[:, 0] * 0.6
+R += mus[:, 1] * 0.6
 
 # oda ambiyansı
 amb = flt(noise(tl.DUR), 300) * 0.03
