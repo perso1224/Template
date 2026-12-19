@@ -67,31 +67,73 @@ def _rect(x, y, r):
 
 
 # ------------------------------------------------------------------ sahne
+def ell_y(rx, rz, y0, y1, n=28):
+    """y ekseni boyunca oval (eliptik) silindir"""
+    T, N = [], []
+    ang = [2 * math.pi * k / n for k in range(n + 1)]
+    for a0, a1 in zip(ang, ang[1:]):
+        p0 = (rx * math.cos(a0), rz * math.sin(a0))
+        p1 = (rx * math.cos(a1), rz * math.sin(a1))
+        am = (a0 + a1) / 2
+        nx, nz = math.cos(am) / rx, math.sin(am) / rz
+        nn = math.hypot(nx, nz)
+        for tri in r3d._quad((p0[0], y0, p0[1]), (p1[0], y0, p1[1]), (p1[0], y1, p1[1]), (p0[0], y1, p0[1])):
+            T.append(tri)
+            N.append((nx / nn, 0, nz / nn))
+        T.append([(0, y1, 0), (p0[0], y1, p0[1]), (p1[0], y1, p1[1])])
+        N.append((0, 1, 0))
+        T.append([(0, y0, 0), (p0[0], y0, p0[1]), (p1[0], y0, p1[1])])
+        N.append((0, -1, 0))
+    return np.array(T, float), np.array(N, float)
+
+
 def lever_items(sc, t):
     a = ctl.lever_angle(t)
     Mr = r3d.rot_z(-a)
     T = (ctl.PIVOT[0], ctl.PIVOT[1], 0.0)
-    sc.add(r3d.box(-9.5, 11.5, -1.0, 1.0, -5, 5), LEVER, 30, M=Mr, T=T, cut=True)
-    sc.add(r3d.box(7.5, 11.5, 1.0, 2.6, -5, 5), LEVER, 30, M=Mr, T=T, cut=True)
+    sc.add(r3d.box(-9.5, 11.5, -1.0, 1.0, -4, 4), LEVER, 30, M=Mr, T=T, cut=True)
+    sc.add(r3d.box(7.5, 11.5, 1.0, 2.6, -4, 4), LEVER, 30, M=Mr, T=T, cut=True)
+
+
+def hood_items(sc, desk):
+    """gerçek çakmaklardaki gibi: memeyi saran U biçimli metal başlık + çark yan kulakları"""
+    g0, g1, gy0, gy1 = ctl.GUARD
+    rx, rz = -g0, ctl.HOOD_Z
+    n = 12
+    th = [math.pi / 2 + math.pi * k / n for k in range(n + 1)]
+    pts = [(rx * math.cos(a), rz * math.sin(a)) for a in th]
+    back = (90, 96, 140)
+    for i, (p0, p1) in enumerate(zip(pts, pts[1:])):
+        dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+        L = math.hypot(dx, dz)
+        Mr = r3d.rot_y(math.atan2(-dz, dx))
+        c = GUARD_C if (desk or p0[1] + p1[1] > 0) else back
+        sc.add(r3d.box(0, L + 0.05, gy0, gy1, -0.4, 0.4), c, 3, M=Mr, T=(p0[0], 0, p0[1]), cut=True)
+        if desk and 3 <= i <= 8:
+            # ön yüzdeki hava delikleri
+            for j in range(3):
+                sc.add(r3d.box(0.25 * L, 0.75 * L, 70 + j * 4.2, 72.4 + j * 4.2, 0.42, 0.47), (60, 60, 95), 4,
+                       M=Mr, T=(p0[0], 0, p0[1]), flat=True)
+    # çark kulakları (aksı tutar), U'nun arka uçlarından devam
+    for zs in (-1, 1):
+        c = GUARD_C if (desk or zs > 0) else back
+        sc.add(r3d.box(-0.2, 9.4, gy0 + 2, gy1 - 3.5, zs * rz - 0.4, zs * rz + 0.4), c, 3, cut=True)
+        sc.add(r3d.cyl_z(ctl.WHEEL[0], ctl.WHEEL[1], 1.1, zs * rz - 0.9, zs * rz + 0.9, 12), (150, 155, 190), 3,
+               cut=True)
 
 
 def lighter_items(sc, t, desk=False):
     x0, x1, y0, y1 = ctl.BODY
-    sc.add(r3d.box(x0, x1, y0, ctl.TANK_TOP, -ctl.ZB, ctl.ZB), BODY, 1, cut=True)
+    rx = (x1 - x0) / 2
+    sc.add(ell_y(rx, ctl.ZB, y0, ctl.TANK_TOP), BODY, 1, cut=True)
     if not desk:
-        sc.add(r3d.box(x0, x1, y0, ctl.TANK_TOP, -ctl.ZB, ctl.ZB), BODY, 1, cut=True, inner=True)
-    sc.add(r3d.box(x0, x1, ctl.TANK_TOP, 70.0, -ctl.ZB, ctl.ZB), HEAD, 2, cut=True)
-    # rüzgarlık
-    g0, g1, gy0, gy1 = ctl.GUARD
-    for xa, xb in ((g0, g0 + 0.8), (g1 - 0.8, g1)):
-        sc.add(r3d.box(xa, xb, gy0, gy1, -ctl.ZB, ctl.ZB), GUARD_C, 3, cut=True)
-    sc.add(r3d.box(g0, g1, gy0, gy1, -ctl.ZB, -ctl.ZB + 0.8), GUARD_C if desk else (70, 64, 120), 3, cut=True)
-    if desk:
-        sc.add(r3d.box(g0, g1, gy0, gy1, ctl.ZB - 0.8, ctl.ZB), GUARD_C, 3)
-        for i in range(4):
-            for j in range(3):
-                sc.add(r3d.box(-9 + i * 5, -6.5 + i * 5, 74 + j * 6, 77 + j * 6, ctl.ZB, ctl.ZB + 0.05), (90, 90, 130),
-                       4, flat=True)
+        sc.add(ell_y(rx, ctl.ZB, y0, ctl.TANK_TOP), BODY, 1, cut=True, inner=True)
+    else:
+        # gövdedeki parlak etiket şeridi
+        sc.add(ell_y(rx + 0.05, ctl.ZB + 0.05, 22, 40), (255, 235, 245), 8, cut=True)
+        sc.add(ell_y(rx + 0.1, ctl.ZB + 0.1, 28, 34), (255, 170, 60), 9, cut=True)
+    sc.add(ell_y(rx, ctl.ZB, ctl.TANK_TOP, 70.0), HEAD, 2, cut=True)
+    hood_items(sc, desk)
     # çark + başparmak tekerleri
     wx, wy = ctl.WHEEL
     sc.add(r3d.cyl_z(wx, wy, ctl.WHEEL_R, -2.5, 2.5, 20), WHEEL_C, 5, cut=True)
@@ -176,9 +218,9 @@ def caps_fn(t):
         lev &= ~((x > f0) & (x < f1))
         paint(lev, 112, LEVER_CAP, (120, 255, 230))
         paint(np.hypot(dx, dy) < 0.6, 113, (250, 250, 255))
-        # rüzgarlık yan duvarları
+        # rüzgarlık ön duvarı
         g0, g1, gy0, gy1 = ctl.GUARD
-        gd = (_rect(x, y, (g0, g0 + 0.8, gy0, gy1)) | _rect(x, y, (g1 - 0.8, g1, gy0, gy1)))
+        gd = _rect(x, y, (g0, g0 + 0.8, gy0, gy1))
         paint(gd, 114, (170, 180, 215), (240, 245, 255))
         # çark: tırtıklı disk
         wx, wy = ctl.WHEEL
