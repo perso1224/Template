@@ -39,7 +39,7 @@ def grid_fit(on, tt, lim):
     return best[1], best[2]
 
 
-x = load(os.path.join(HERE, 'sfx', 'phonk_b.mp3'))
+x = load(os.path.join(HERE, 'sfx', sys.argv[1] if len(sys.argv) > 1 else 'phonk_chip.mp3'))
 on, tt = onset(x)
 P, PH = grid_fit(on, tt, 29.5)
 print('periyot %.4f bpm %.2f faz %.3f' % (P, 60 / P, PH))
