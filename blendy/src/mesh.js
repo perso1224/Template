@@ -32,7 +32,27 @@ export function modify(m,o){
     m={v,f:[...m.f,...m.f.map(q=>q.map(i=>map[i]).reverse())]}}
   for(let i=0;i<o.subdiv;i++)m=subdivide(m);
   if(o.array>1){const v=[],f=[];for(let c=0;c<o.array;c++){const n=v.length;m.v.forEach(p=>v.push([p[0]+c*o.gap,p[1],p[2]]));m.f.forEach(q=>f.push(q.map(i=>i+n)))}m={v,f}}
+  if(o.bevel>0)m=bevel(m,o.bevel);
   return m}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+export function faceNormal(m,f){let n=[0,0,0];for(let i=0;i<f.length;i++){const c=crs(m.v[f[i]],m.v[f[(i+1)%f.length]]);n=[n[0]+c[0],n[1]+c[1],n[2]+c[2]]}return n} // uzunluğu = 2 x alan
+// Keskin kenarları (30 derece üstü) yuvarlatır. m.n: köşe normalleri; şerit iki yüzün arasını yumuşak geçer
+export function bevel(m,w){
+  const F=m.f,fn=F.map(f=>unit(faceNormal(m,f))),E=new Map();F.forEach((f,i)=>f.forEach((a,j)=>E.set(a+'_'+f[(j+1)%f.length],[i,j])));
+  const twin=(a,b)=>E.get(b+'_'+a),hard=(i,a,b)=>{const t=twin(a,b);return!!t&&dot(fn[i],fn[t[0]])<.866},L=(a,b)=>Math.hypot(...sub(m.v[a],m.v[b]));
+  const info=F.map((f,i)=>f.map((v,j)=>{const p=f[(j+f.length-1)%f.length],n=f[(j+1)%f.length],e1=unit(sub(m.v[p],m.v[v])),e2=unit(sub(m.v[n],m.v[v])),s=Math.max(.05,Math.hypot(...crs(e1,e2)));return{v,p,n,e1,e2,s,h1:hard(i,p,v),h2:hard(i,v,n)}}));
+  info.forEach(c=>c.forEach(q=>q.d=q.h1&&q.h2?q.e1.map((x,a)=>(x+q.e2[a])/q.s):q.h1?q.e2.map(x=>x/q.s):q.h2?q.e1.map(x=>x/q.s):[0,0,0]));
+  let k=w;info.forEach(c=>c.forEach((q,j)=>{const r=c[(j+1)%c.length],t=dot(q.d,q.e2)+dot(r.d,r.e1);if(t>1e-6)k=Math.min(k,.92*L(q.v,q.n)/t)}));
+  const V=[],f2=[],id=info.map((c,i)=>c.map(q=>{const o=m.v[q.v],p=o.map((x,a)=>x+q.d[a]*k);V.push(p);return V.length-1}));
+  id.forEach(q=>f2.push(q));
+  E.forEach(([i,j],key)=>{const f=F[i],a=f[j],b=f[(j+1)%f.length],t=twin(a,b);if(!t||t[0]<i||!hard(i,a,b))return;const g=F[t[0]],l=g.length;f2.push([id[i][(j+1)%f.length],id[i][j],id[t[0]][(t[1]+1)%l],id[t[0]][t[1]]])});
+  const VF=new Map();F.forEach((f,i)=>f.forEach((v,j)=>{if(!VF.has(v))VF.set(v,[]);VF.get(v).push([i,j])}));
+  VF.forEach((l,v)=>{if(l.length<3||!l.some(([i,j])=>info[i][j].h1||info[i][j].h2))return;const ring=[];let c=l[0],g=0;do{ring.push(id[c[0]][c[1]]);const t=E.get(v+'_'+info[c[0]][c[1]].p);if(!t)return;c=t}while((c[0]!=l[0][0]||c[1]!=l[0][1])&&g++<64);
+    const u=ring.filter((a,x)=>Math.hypot(...sub(V[a],V[ring[(x+1)%ring.length]]))>1e-6);if(u.length>2)f2.push(u)});
+  // düz komşular arasında (silindir yanı gibi) normaller yumuşar
+  const src=[];id.forEach((q,i)=>q.forEach((x,j)=>src[x]=[i,F[i][j]]));
+  const n2=src.map(([i,v])=>{let n=[0,0,0];VF.get(v).forEach(([t])=>{if(dot(fn[t],fn[i])>.866)n=n.map((x,a)=>x+fn[t][a])});return unit(n)});
+  return{v:V,f:f2,n:n2}}
 export function extrude(m,sel){const S=[...sel],dir=new Set(),map=new Map(),side=[];
   S.forEach(i=>m.f[i].forEach((a,j,q)=>dir.add(a+'_'+q[(j+1)%q.length])));
   const d=a=>{if(!map.has(a))map.set(a,m.v.push([...m.v[a]])-1);return map.get(a)};
