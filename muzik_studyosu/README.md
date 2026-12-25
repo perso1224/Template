@@ -5,6 +5,7 @@ Ekransız çalışan, içine VST eklentisi yüklenen stüdyo ve sesi "dinleyen" 
 - `sh kur.sh`: her şeyi kurar
 - `studyo.py`: synth (amsynth, 3276 hazır ses), GM enstrümanları, atari sesleri, 808, davul, VST3 efektleri, otomatik ses dengesi ve master
 - `xvfb-run -a v/bin/python karanlik_beat.py`: parçayı üretir. `deneme.py` atari tarzı kısa örnek
+- `cehre.py` + `cehre_plan.py`: "Çehre", baştan sona yazılmış 2:12 karanlık trap beati (Sol frig, 105 BPM); `araclar.py`: süzgeç taraması, ters, kekeleme, teyp durması gibi ses araçları
 - `kulak_v/bin/python kulak.py dosya.mp4 [--nota]`: ne duyulduğunu, tempoyu, tonu, dengeyi ve kusurları yazar. Tempo iki katı ya da yarısı, ton da akrabası çıkabilir
 
 Kulak, Google YAMNet ve Spotify Basic Pitch modellerini kullanır (ikisi de Apache 2.0). ZamEQ2 eklentisi bozuk ses veriyor, kullanma.
