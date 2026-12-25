@@ -36,7 +36,7 @@ const dump=()=>JSON.stringify({blendy:1,sel:sel?root.children.indexOf(sel):-1,ob
 function load(j){const d=JSON.parse(j);if(!Array.isArray(d.objs))throw Error('biçim');endEdit();sel=null;tc.detach();
   [...root.children].forEach(o=>{o.geometry.dispose();root.remove(o)});d.objs.forEach(make);shade();select(root.children[d.sel]||null)}
 function push(){const s=dump();if(s==hist[hi])return;hist.length=hi+1;hist.push(s);while(hist.length>60||hist.length>2&&hist.reduce((a,x)=>a+x.length,0)>1e8)hist.shift();hi=hist.length-1;try{localStorage.blendy=s}catch{}}
-function go(n){if(!hist[hi+n])return;hi+=n;load(hist[hi])}
+function go(n){if(!hist[hi+n])return;hi+=n;load(hist[hi]);try{localStorage.blendy=hist[hi]}catch{}}
 function uniq(n){let k=n,i=1;while(root.children.some(o=>o.name==k))k=n+'.'+String(i++).padStart(3,'0');return k}
 function add(n){endEdit();const L=n=='Işık',o=make({name:uniq(n),light:L,p:L?[2,3,2]:[0,n=='Düzlem'||n=='Izgara'?0:n=='Halka'?.35:1,0],q:[0,0,0,1],s:[1,1,1],m:L?null:prims[n](),smooth:n=='Küre'||n=='Halka',mod:{subdiv:0,mirror:false,array:1,gap:2.5},mat:{color:L?'#ffd9a0':'#c8c8c8',rough:.5,metal:0,emit:0,alpha:1,power:30}});shade();select(o);push();return o}
 const box=new THREE.BoxHelper(new THREE.Object3D(),'#ff9040');box.visible=false;help.add(box);
