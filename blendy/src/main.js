@@ -5,6 +5,7 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js';
 import {OBJExporter} from 'three/examples/jsm/exporters/OBJExporter.js';
 import {STLExporter} from 'three/examples/jsm/exporters/STLExporter.js';
+import {importModel} from './import.js';
 import {prims,modify,extrude,inset,subdivide,compact} from './mesh.js';
 const $=i=>document.getElementById(i),V=(...a)=>new THREE.Vector3(...a),view=$('v'),END=120;
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;view.prepend(R.domElement);
@@ -17,6 +18,7 @@ const ax=(a,b,c)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b])
 const tc=new TransformControls(cam,cv);tc.setSize(.8);help.add(tc.getHelper());
 const pivot=new THREE.Object3D();scene.add(pivot);
 const solid=new THREE.MeshStandardMaterial({color:'#aaa',roughness:.7,side:2}),wire=new THREE.MeshBasicMaterial({color:'#ccc',wireframe:true});
+let multi=new Set(),addMode=false,grp=null,boxes=[]; // multi: aktif nesne (sel) dışındaki seçililer
 let sel=null,ed=null,modal=null,frame=1,playing=false,hist=[],hi=-1,ptr={x:0,y:0},pivotInv=null,tool='translate';
 const st=t=>$('st').textContent=t;
 function geo(m,smooth){const g=new THREE.BufferGeometry(),p=[],ix=[],tf=[];
@@ -33,14 +35,18 @@ const pack=o=>{const d=o.userData;return{name:o.name,light:d.light,p:o.position.
 const dump=()=>JSON.stringify({blendy:1,sel:sel?root.children.indexOf(sel):-1,objs:root.children.map(pack)});
 function load(j){const d=JSON.parse(j);if(!Array.isArray(d.objs))throw Error('biçim');endEdit();sel=null;tc.detach();
   [...root.children].forEach(o=>{o.geometry.dispose();root.remove(o)});d.objs.forEach(make);shade();select(root.children[d.sel]||null)}
-function push(){const s=dump();if(s==hist[hi])return;hist.length=hi+1;hist.push(s);if(hist.length>60)hist.shift();hi=hist.length-1;try{localStorage.blendy=s}catch{}}
+function push(){const s=dump();if(s==hist[hi])return;hist.length=hi+1;hist.push(s);while(hist.length>60||hist.length>2&&hist.reduce((a,x)=>a+x.length,0)>1e8)hist.shift();hi=hist.length-1;try{localStorage.blendy=s}catch{}}
 function go(n){if(!hist[hi+n])return;hi+=n;load(hist[hi])}
 function uniq(n){let k=n,i=1;while(root.children.some(o=>o.name==k))k=n+'.'+String(i++).padStart(3,'0');return k}
 function add(n){endEdit();const L=n=='Işık',o=make({name:uniq(n),light:L,p:L?[2,3,2]:[0,n=='Düzlem'||n=='Izgara'?0:n=='Halka'?.35:1,0],q:[0,0,0,1],s:[1,1,1],m:L?null:prims[n](),smooth:n=='Küre'||n=='Halka',mod:{subdiv:0,mirror:false,array:1,gap:2.5},mat:{color:L?'#ffd9a0':'#c8c8c8',rough:.5,metal:0,emit:0,alpha:1,power:30}});shade();select(o);push();return o}
 const box=new THREE.BoxHelper(new THREE.Object3D(),'#ff9040');box.visible=false;help.add(box);
-function select(o){sel=o;if(o){tc.attach(o);box.setFromObject(o)}else tc.detach();ui()}
+const chosen=()=>sel?[sel,...multi]:[];
+function pickObj(o,more){if(!more)return select(o);if(!o)return;if(o==sel){const n=[...multi].pop()||null,m=multi;m.delete(n);select(n);multi=m}else if(multi.has(o))multi.delete(o);else{const m=multi;if(sel)m.add(sel);select(o);multi=m}ui()}
+function grabGroup(){if(!sel)return;sel.updateMatrix();grp={inv:sel.matrix.clone().invert(),o:[...multi].map(o=>{o.updateMatrix();return[o,o.matrix.clone()]})}}
+function moveGroup(){if(!grp)return;sel.updateMatrix();const M=sel.matrix.clone().multiply(grp.inv);grp.o.forEach(([o,m])=>M.clone().multiply(m).decompose(o.position,o.quaternion,o.scale))}
+function select(o){multi=new Set();sel=o;if(o){tc.attach(o);box.setFromObject(o)}else tc.detach();ui()}
 // --- Düzenleme modu
-function startEdit(){if(!sel||sel.userData.light)return;ed={kind:'f',sel:new Set(),g:new THREE.Group()};help.add(ed.g);drawEdit();ui()}
+function startEdit(){if(!sel||sel.userData.light)return;multi.clear();ed={kind:'f',sel:new Set(),g:new THREE.Group()};help.add(ed.g);drawEdit();ui()}
 function endEdit(){if(!ed)return;clearG();help.remove(ed.g);ed=null;if(sel)tc.attach(sel);ui()}
 function clearG(){ed.g.children.slice().forEach(c=>{c.geometry.dispose();c.material.dispose();ed.g.remove(c)})}
 const selV=()=>ed.kind=='v'?[...ed.sel]:[...new Set([...ed.sel].flatMap(i=>sel.userData.m.f[i]))];
@@ -52,16 +58,16 @@ function drawEdit(keep){const m=sel.userData.m;clearG();sel.updateMatrixWorld();
   else if(ed.sel.size)ed.g.add(new THREE.Mesh(geo({v:m.v,f:[...ed.sel].map(i=>m.f[i])},false).g,new THREE.MeshBasicMaterial({color:'#ff8020',transparent:true,opacity:.5,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
   if(!keep){const vs=selV();if(vs.length){const c=V();vs.forEach(i=>c.add(V(...m.v[i])));pivot.position.copy(c.divideScalar(vs.length).applyMatrix4(sel.matrixWorld));pivot.quaternion.identity();pivot.scale.set(1,1,1);tc.attach(pivot);grab()}else tc.detach()}}
 function grab(){pivot.updateMatrixWorld();pivotInv=pivot.matrixWorld.clone().invert();ed.start=selV().map(i=>[i,V(...sel.userData.m.v[i]).applyMatrix4(sel.matrixWorld)])}
-function changed(){if(ed){pivot.updateMatrixWorld();const M=pivot.matrixWorld.clone().multiply(pivotInv).premultiply(sel.matrixWorld.clone().invert());ed.start.forEach(([i,p])=>sel.userData.m.v[i]=p.clone().applyMatrix4(M).toArray());rebuild(sel);drawEdit(true)}else nums()}
-function done(){if(ed)drawEdit();push();ui()}
-tc.addEventListener('objectChange',changed);tc.addEventListener('dragging-changed',e=>{orb.enabled=!e.value;if(!e.value)done()});
+function changed(){if(ed){pivot.updateMatrixWorld();const M=pivot.matrixWorld.clone().multiply(pivotInv).premultiply(sel.matrixWorld.clone().invert());ed.start.forEach(([i,p])=>sel.userData.m.v[i]=p.clone().applyMatrix4(M).toArray());rebuild(sel);drawEdit(true)}else{moveGroup();nums()}}
+function done(){grp=null;if(ed)drawEdit();push();ui()}
+tc.addEventListener('objectChange',changed);tc.addEventListener('dragging-changed',e=>{orb.enabled=!e.value;if(!e.value)done();else if(!ed)grabGroup()});
 function topo(fn){if(!ed)return st('Önce Düzenle moduna geç (Tab)');const m=sel.userData.m;fn(m);rebuild(sel);drawEdit();push();ui()}
 function faceN(){const m=sel.userData.m,n=V();ed.sel.forEach(i=>{const f=m.f[i].map(a=>V(...m.v[a]).applyMatrix4(sel.matrixWorld));n.add(f[1].clone().sub(f[0]).cross(f[2].clone().sub(f[0])).normalize())});return n.length()<1e-6?V(0,1,0):n.normalize()}
 function doExtrude(key){if(!ed||ed.kind!='f'||!ed.sel.size)return st('Extrude için Düzenle modunda yüz seç');const n=faceN();extrude(sel.userData.m,ed.sel);rebuild(sel);drawEdit();
   if(key)startModal('translate',n);else{pivot.position.addScaledVector(n,.5);changed();done()}}
 // --- Blender tarzı G/R/S
 const tgt=()=>ed?(ed.sel.size?pivot:null):sel;
-function startModal(t,axis=null){const o=tgt();if(!o||modal)return;modal={t,axis,o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),x:ptr.x,y:ptr.y,num:''};orb.enabled=tc.enabled=false;runModal()}
+function startModal(t,axis=null){const o=tgt();if(!o||modal)return;if(!ed)grabGroup();modal={t,axis,o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),x:ptr.x,y:ptr.y,num:''};orb.enabled=tc.enabled=false;runModal()}
 function runModal(){const m=modal,o=m.o;o.position.copy(m.p);o.quaternion.copy(m.q);o.scale.copy(m.s);const r=cv.getBoundingClientRect(),c=m.p.clone().project(cam),cx=(c.x+1)/2*r.width+r.left,cy=(1-c.y)/2*r.height+r.top,n=parseFloat(m.num),has=!isNaN(n);let info;
   if(m.t=='translate'){const w=(x,y)=>V((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,c.z).unproject(cam),d=w(ptr.x,ptr.y).sub(w(m.x,m.y));if(m.axis)d.copy(m.axis).multiplyScalar(has?n:d.dot(m.axis));else if(has)d.set(n,0,0);o.position.add(d);info='Taşı '+d.toArray().map(x=>x.toFixed(2)).join(', ')}
   else if(m.t=='rotate'){const dir=cam.getWorldDirection(V()).negate(),a=m.axis||dir;let g=Math.atan2(cy-ptr.y,ptr.x-cx)-Math.atan2(cy-m.y,m.x-cx);if(a.dot(dir)<0)g=-g;if(has)g=n*Math.PI/180;o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(a,g));info='Döndür '+(g*180/Math.PI).toFixed(1)+'°'}
@@ -72,9 +78,9 @@ addEventListener('pointermove',e=>{ptr={x:e.clientX,y:e.clientY};if(modal)runMod
 let down=null;cv.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('pointerdown',e=>{if(e.target!=cv)return;document.activeElement?.blur();if(modal){e.stopPropagation();endModal(e.button==0);down=null}else down=e.button==0&&!tc.axis?{x:e.clientX,y:e.clientY}:null},true);
 cv.addEventListener('pointerup',e=>{if(!down||tc.dragging||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;down=null;const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
-  if(!ed)return select(rc.intersectObjects(root.children,false)[0]?.object||null);
+  if(!ed)return pickObj(rc.intersectObjects(root.children,false)[0]?.object||null,e.shiftKey||addMode);
   let hit=null;if(ed.kind=='f'){const h=rc.intersectObject(ed.pick)[0];if(h)hit=ed.tf[h.faceIndex]}else{let b=18;sel.userData.m.v.forEach((p,i)=>{const s=V(...p).applyMatrix4(sel.matrixWorld).project(cam),d=Math.hypot((s.x+1)/2*r.width+r.left-e.clientX,(1-s.y)/2*r.height+r.top-e.clientY)+s.z;if(d<b){b=d;hit=i}})}
-  const had=ed.sel.has(hit);if(!e.shiftKey&&!$('multi')?.checked)ed.sel.clear();if(hit!=null)had?ed.sel.delete(hit):ed.sel.add(hit);drawEdit()});
+  const had=ed.sel.has(hit);if(!e.shiftKey&&!addMode)ed.sel.clear();if(hit!=null)had?ed.sel.delete(hit):ed.sel.add(hit);drawEdit()});
 // --- Animasyon
 function setFrame(f){frame=Math.max(1,Math.min(END,f));root.children.forEach(o=>{const k=o.userData.keys;if(!k.length)return;let a=k[0],b=k.at(-1);for(const x of k){if(x.f<=frame)a=x;if(x.f>=frame){b=x;break}}
   let t=b.f>a.f?(frame-a.f)/(b.f-a.f):0;t=Math.max(0,Math.min(1,t));t=t*t*(3-2*t);o.position.fromArray(a.p).lerp(V(...b.p),t);o.quaternion.fromArray(a.q).slerp(new THREE.Quaternion(...b.q),t);o.scale.fromArray(a.s).lerp(V(...b.s),t)});tline();if(!playing)nums()}
@@ -86,15 +92,16 @@ const show=h=>{$('dc').innerHTML=h;$('dlg').showModal()};
 function dl(data,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
 const A={undo:()=>go(-1),redo:()=>go(1),save:()=>dl(dump(),'sahne.json'),open:()=>$('file').click(),
   play(){playing=!playing;if(playing)endEdit();document.querySelector('[data-a=play]').textContent=playing?'❚❚':'▶';if(!playing)setFrame(Math.round(frame))},
-  key(){if(!sel)return st('Önce nesne seç');const k=sel.userData.keys,f=Math.round(frame),o=pack(sel),n={f,p:o.p,q:o.q,s:o.s},i=k.findIndex(x=>x.f==f);i<0?k.push(n):k[i]=n;k.sort((a,b)=>a.f-b.f);tline();push()},
-  unkey(){if(!sel)return;sel.userData.keys=sel.userData.keys.filter(k=>k.f!=Math.round(frame));tline();push()},
+  key(){if(!sel)return st('Önce nesne seç');const f=Math.round(frame);chosen().forEach(t=>{const k=t.userData.keys,o=pack(t),n={f,p:o.p,q:o.q,s:o.s},i=k.findIndex(x=>x.f==f);i<0?k.push(n):k[i]=n;k.sort((a,b)=>a.f-b.f)});tline();push()},
+  unkey(){if(!sel)return;chosen().forEach(o=>o.userData.keys=o.userData.keys.filter(k=>k.f!=Math.round(frame)));tline();push()},
   render(){const s=$('shade').value;$('shade').value='render';shade();help.visible=false;const lights=root.children.filter(o=>o.userData.light);lights.forEach(o=>o.material.visible=false);R.render(scene,cam);const u=cv.toDataURL();lights.forEach(o=>o.material.visible=true);help.visible=true;$('shade').value=s;shade();show(`<img alt="Render" src="${u}"><p><a style="color:#ff9040" download="render.png" href="${u}">PNG indir</a></p>`)},
   help:()=>show('<table>'+[['G / R / S','Taşı / döndür / ölçekle'],['X Y Z, sonra sayı','Eksene kilitle, kesin değer'],['Tab','Düzenleme modu'],['1 / 3','Köşe / yüz seçimi'],['Shift+tık, A','Çoklu seçim, tümü'],['E / I','Extrude / inset'],['X, Delete','Sil'],['Shift+D','Çoğalt'],['K, Boşluk','Anahtar kare, oynat'],['Ctrl+Z / Ctrl+Y','Geri / ileri'],['F','Seçime odaklan'],['Fare','Sol: döndür, sağ: kaydır, tekerlek: yakınlaş']].map(r=>`<tr><td><b>${r[0]}</b><td>${r[1]}`).join('')+'</table>'),
-  dup(){if(!sel||ed)return;const r=JSON.parse(JSON.stringify(pack(sel)));r.name=uniq(r.name.replace(/\.\d+$/,''));r.p[0]+=.5;r.keys.forEach(k=>k.p[0]+=.5);const o=make(r);shade();select(o);push()},
-  del(){if(ed)return ed.sel.size&&topo(m=>{const f=m.f.filter((q,i)=>ed.kind=='f'?!ed.sel.has(i):!q.some(a=>ed.sel.has(a)));if(!f.length)return st('Son yüz silinemez');m.f=f;compact(m);ed.sel.clear()});if(sel){const o=sel;select(null);o.geometry.dispose();root.remove(o);push();ui()}},
+  dup(){if(!sel||ed)return;const n=chosen().map(src=>{const r=JSON.parse(JSON.stringify(pack(src)));r.name=uniq(r.name.replace(/\.\d+$/,''));r.p[0]+=.5;r.keys.forEach(k=>k.p[0]+=.5);return make(r)});shade();select(n[0]);multi=new Set(n.slice(1));push();ui()},
+  del(){if(ed)return ed.sel.size&&topo(m=>{const f=m.f.filter((q,i)=>ed.kind=='f'?!ed.sel.has(i):!q.some(a=>ed.sel.has(a)));if(!f.length)return st('Son yüz silinemez');m.f=f;compact(m);ed.sel.clear()});if(sel){const l=chosen();select(null);l.forEach(o=>{o.geometry.dispose();root.remove(o)});push();ui()}},
   ext:()=>doExtrude(false),ins(){if(!ed||ed.kind!='f'||!ed.sel.size)return st('Inset için yüz seç');topo(m=>inset(m,ed.sel))},
   sub:()=>topo(()=>{sel.userData.m=subdivide(sel.userData.m,false);ed.sel.clear()}),
-  all(){if(!ed)return;const m=sel.userData.m,n=(ed.kind=='v'?m.v:m.f).length,f=ed.sel.size==n;ed.sel=new Set(f?[]:Array(n).keys());drawEdit()},
+  multi(){addMode=!addMode;ui()},imp:()=>$('file2').click(),
+  all(){if(!ed){const a=root.children,f=chosen().length==a.length,s=sel||a[0]||null;select(f?null:s);if(!f)multi=new Set(a.filter(o=>o!=s));return ui()}const m=sel.userData.m,n=(ed.kind=='v'?m.v:m.f).length,f=ed.sel.size==n;ed.sel=new Set(f?[]:Array(n).keys());drawEdit()},
   kv(){ed.kind='v';ed.sel.clear();drawEdit();ui()},kf(){ed.kind='f';ed.sel.clear();drawEdit();ui()},
   translate(){tool='translate';tc.setMode(tool);ui()},rotate(){tool='rotate';tc.setMode(tool);ui()},scale(){tool='scale';tc.setMode(tool);ui()}};
 const toggle=()=>ed?endEdit():startEdit();
@@ -102,6 +109,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)
 $('add').innerHTML+=[...Object.keys(prims),'Işık'].map(n=>`<option>${n}</option>`).join('');$('add').onchange=e=>{add(e.target.value);e.target.value='';e.target.blur()};
 $('shade').onchange=e=>{shade();e.target.blur()};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)try{load(await f.text());push()}catch{show('<p>Bu dosya bir Blendy sahnesi değil.</p>')}e.target.value=''};
+async function bring(f){st('Yükleniyor: '+f.name);try{const{objs,scaled}=await importModel(f);endEdit();const n=objs.map(r=>{r.name=uniq(r.name);return make(r)});shade();select(n[0]);multi=new Set(n.slice(1));push();ui();
+  const c=new THREE.Box3();n.forEach(o=>c.expandByObject(o));const S=c.getBoundingSphere(new THREE.Sphere()),d=cam.position.clone().sub(orb.target).normalize();orb.target.copy(S.center);cam.position.copy(S.center).addScaledVector(d,Math.max(1,S.radius*3.2));st(n.length+' nesne içe aktarıldı'+(scaled?' (boyut 4 birime ölçeklendi)':''))}
+  catch(e){show('<p>İçe aktarılamadı: '+esc(e.message)+'</p><p>GLTF için tek dosyalık .glb kullan; Draco sıkıştırması desteklenmiyor.</p>')}}
+$('file2').onchange=async e=>{for(const f of [...e.target.files])await bring(f);e.target.value=''};
+view.addEventListener('dragover',e=>e.preventDefault());view.addEventListener('drop',async e=>{e.preventDefault();for(const f of [...e.dataTransfer.files])await bring(f)});
 $('exp').onchange=async e=>{const t=e.target.value;e.target.value='';endEdit();const g=new THREE.Group();root.children.forEach(o=>{if(o.userData.light)return;const c=new THREE.Mesh(o.geometry,o.userData.M);c.name=o.name;c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);g.add(c)});g.updateMatrixWorld(true);
   if(t=='GLB')dl(await new GLTFExporter().parseAsync(g,{binary:true}),'sahne.glb');if(t=='OBJ')dl(new OBJExporter().parse(g),'sahne.obj');if(t=='STL')dl(new STLExporter().parse(g,{binary:true}),'sahne.stl')};
 addEventListener('keydown',e=>{if($('dlg').open||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
@@ -111,19 +123,19 @@ addEventListener('keydown',e=>{if($('dlg').open||/INPUT|SELECT/.test(e.target.ta
 // --- Arayüz
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 function ui(){$('mode').classList.toggle('on',!!ed);const b=(a,t,on)=>`<button data-a="${a}" class="${on?'on':''}">${t}</button>`;
-  $('tools').innerHTML=b('translate','Taşı',tool=='translate')+b('rotate','Döndür',tool=='rotate')+b('scale','Ölçekle',tool=='scale')+(ed?b('kv','Köşe',ed.kind=='v')+b('kf','Yüz',ed.kind=='f')+b('ext','Extrude')+b('ins','Inset')+b('sub','Böl')+b('all','Tümü')+'<label><input type="checkbox" id="multi"> Çoklu</label>':b('dup','Çoğalt'))+b('del','Sil');
-  $('ol').innerHTML=root.children.map((o,i)=>`<div data-i="${i}" class="${o==sel?'on':''}"><span>${esc(o.name)}</span><span>${o.userData.light?'ışık':o.userData.m.f.length+' yüz'}</span></div>`).join('')||'<div>Sahne boş</div>';
-  st(ed?'Düzenleme: tıkla seç, E extrude, I inset, G taşı':sel?sel.name+' seçili. G taşı, R döndür, S ölçekle, Tab düzenle':'Bir nesneye tıkla veya + Ekle');
+  $('tools').innerHTML=b('translate','Taşı',tool=='translate')+b('rotate','Döndür',tool=='rotate')+b('scale','Ölçekle',tool=='scale')+(ed?b('kv','Köşe',ed.kind=='v')+b('kf','Yüz',ed.kind=='f')+b('ext','Extrude')+b('ins','Inset')+b('sub','Böl'):b('dup','Çoğalt'))+b('all','Tümü')+b('multi','Çoklu',addMode)+b('del','Sil');
+  $('ol').innerHTML=root.children.map((o,i)=>`<div data-i="${i}" class="${o==sel?'on':multi.has(o)?'also':''}"><span>${esc(o.name)}</span><span>${o.userData.light?'ışık':o.userData.m.f.length+' yüz'}</span></div>`).join('')||'<div>Sahne boş</div>';
+  st(ed?'Düzenleme: tıkla seç, E extrude, I inset, G taşı':sel?(multi.size?multi.size+1+' nesne':sel.name)+' seçili. G taşı, R döndür, S ölçekle, Tab düzenle':'Bir nesneye tıkla veya + Ekle');
   tline();if(!sel)return $('pr').innerHTML='';const d=sel.userData,a=d.mat,row=(l,h)=>`<div class="r"><span>${l}</span>${h}</div>`,tri=p=>[0,1,2].map(i=>`<input type="number" step="0.1" data-t="${p}${i}" aria-label="${p}${i}">`).join(''),rg=(p,mx,s=.01,mn=0)=>`<input class="w" type="range" min="${mn}" max="${mx}" step="${s}" data-p="${p}" value="${p.split('.').reduce((o,k)=>o[k],d)}">`,ck=(p,v)=>`<input type="checkbox" data-p="${p}" ${v?'checked':''}>`;
   $('pr').innerHTML='<h3>Dönüşüm</h3>'+row('Ad',`<input class="w" id="nm" value="${esc(sel.name)}">`)+row('Konum',tri('p'))+row('Dönüş °',tri('r'))+row('Ölçek',tri('s'))+'<h3>Malzeme</h3>'+row('Renk',`<input class="w" type="color" data-p="mat.color" value="${esc(a.color)}">`)+(d.light?row('Güç',rg('mat.power',200,1)):row('Pürüz',rg('mat.rough',1))+row('Metal',rg('mat.metal',1))+row('Işıma',rg('mat.emit',5))+row('Opaklık',rg('mat.alpha',1))+'<h3>Modifier</h3>'+row('Yumuşak',ck('smooth',d.smooth))+row('Subdivision',rg('mod.subdiv',3,1))+row('Ayna X',ck('mod.mirror',d.mod.mirror))+row('Dizi adedi',rg('mod.array',12,1,1))+row('Dizi aralığı',rg('mod.gap',6,.1)));nums()}
 function nums(){if(!sel)return;const e=new THREE.Euler().setFromQuaternion(sel.quaternion),v={p:sel.position.toArray(),r:[e.x,e.y,e.z].map(x=>x*180/Math.PI),s:sel.scale.toArray()};document.querySelectorAll('[data-t]').forEach(i=>{if(i!=document.activeElement)i.value=+v[i.dataset.t[0]][i.dataset.t[1]].toFixed(3)})}
-$('ol').onclick=e=>{const i=e.target.closest('[data-i]');if(i){endEdit();select(root.children[i.dataset.i])}};
+$('ol').onclick=e=>{const i=e.target.closest('[data-i]');if(i){endEdit();pickObj(root.children[i.dataset.i],e.shiftKey||e.ctrlKey||addMode)}};
 $('pr').oninput=e=>{const i=e.target;if(i.id=='nm'){sel.name=i.value;return}
   if(i.dataset.t){const v=[...document.querySelectorAll(`[data-t^=${i.dataset.t[0]}]`)].map(x=>+x.value||0);({p:()=>sel.position.fromArray(v),r:()=>sel.rotation.set(...v.map(x=>x*Math.PI/180)),s:()=>sel.scale.fromArray(v)})[i.dataset.t[0]]()}
   else{const p=i.dataset.p.split('.'),l=p.pop(),o=p.reduce((o,k)=>o[k],sel.userData);o[l]=i.type=='checkbox'?i.checked:i.type=='range'?+i.value:i.value;if(p[0]!='mat')rebuild(sel);shade()}if(ed)drawEdit()};
 $('pr').onchange=()=>{push();ui()};
 new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(view);
-let last=0;R.setAnimationLoop(t=>{const dt=Math.min(.1,(t-last)/1e3);last=t;if(playing)setFrame(frame+dt*24>END?1:frame+dt*24);orb.update();box.visible=!!sel&&!ed;if(box.visible)box.setFromObject(sel);if(!$('dlg').open)R.render(scene,cam)});
+let last=0;R.setAnimationLoop(t=>{const dt=Math.min(.1,(t-last)/1e3);last=t;if(playing)setFrame(frame+dt*24>END?1:frame+dt*24);orb.update();box.visible=!!sel&&!ed;if(box.visible)box.setFromObject(sel);const ex=ed?[]:[...multi];while(boxes.length<ex.length){const b=new THREE.BoxHelper(sel,'#c05a20');boxes.push(b);help.add(b)}boxes.forEach((b,i)=>{b.visible=i<ex.length;if(b.visible)b.setFromObject(ex[i])});if(!$('dlg').open)R.render(scene,cam)});
 let ok=false;try{if(localStorage.blendy){load(localStorage.blendy);ok=root.children.length>0}}catch{}
 if(!ok){const f=add('Düzlem');f.scale.set(6,1,6);f.userData.mat.color='#59636e';const h=add('Halka');h.position.set(-2.6,.35,.8);Object.assign(h.userData.mat,{color:'#e0a030',metal:1,rough:.25});add('Işık').position.set(-3,3.5,3);const c=add('Küp');c.userData.mat.color='#e2622b';shade();select(c);hist=[];hi=-1}
 push();ui();
