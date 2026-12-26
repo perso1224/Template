@@ -17,3 +17,6 @@ Kulak, Google YAMNet ve Spotify Basic Pitch modellerini kullanır (ikisi de Apac
 - Çello, kontrbas, korno, trombon, arp: tonejs-instruments (CC BY 3.0)
 - TR-808 ve TR-909: fluid-music / open-drums; zil, plak ve kick: Sonic Pi örnekleri
 - Koro, çan, bakır, trap alkışı, darbe, yükseliş: ElevenLabs ile bu proje için üretildi
+
+## Taç (`tac.py`, `davul2.py`)
+`ornekler/` içindeki iki özgün parçayı (ElevenLabs Music ile bu proje için bestelendi) kesip çeviren karanlık trap beati: 132 BPM, Fa# minör, dönüşte Si minör. `davul2.py` davulları ve kayan 808'i kurar.
