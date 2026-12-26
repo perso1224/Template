@@ -76,6 +76,9 @@ def gurultu(a,f,k=.5,renkli=.8):                    # parlaklık ve renk gürül
     for i in(1,2):t[...,i]+=(kılavuz(l0,t[...,i]/255,max(4,boy(a)/400),2e-4)*255-t[...,i])*renkli
     return dogrusal(np.clip(x+cv2.cvtColor(t,cv2.COLOR_LAB2RGB)-x0,0,1))+(a-c)
 @ayar
+def puruz(a,f,r=4,e=6e-4,k=1.):                     # kenarı koruyan kum temizliği; doku eklemez (r piksel, e büyüdükçe güçlenir)
+    x=srgb(a);y=isik(x);t=np.stack([kılavuz(y,x[...,i],r,e)for i in range(3)],-1);return dogrusal(np.maximum(x+(t-x)*k,0))
+@ayar
 def kenar(a,f,k=.5,yer=None):h,w=a.shape[:2];x,y=yer or(.5,.5);Y,X=np.mgrid[0:h,0:w].astype(F);d=np.hypot((X/w-x),(Y/h-y)*h/w*1.2)/.62;return a*np.exp2(-k*1.6*adim(.35,1.25,d))[...,None]
 @ayar
 def gren(a,f,k=.3,s=1.2):
@@ -158,7 +161,7 @@ def lama(u,m,pay=1.8):                              # u: kodlanmış RGB float 0
     return o,Q
 def buyut(u,uzun,model='high-fidelity-4x',log=print,kare=192,pay=20,gec=8,ayrinti=.85,harita=None):   # u: kodlanmış RGB float 0-1. Real-ESRGAN ×4, örtüşen kareler yumuşak geçişle; kaldığı yerden devam eder
     asil=u=(u.astype(F)/255 if u.dtype==np.uint8 else u.astype(F));H,Wd=u.shape[:2];s=uzun/max(H,Wd);bh,bw=round(H*s),round(Wd*s);buy=lambda x,i:cv2.resize(x,(bw,bh),interpolation=i);duz=buy(asil,cv2.INTER_CUBIC)
-    if s<=1.5:return np.clip(duz,0,1)                # gerçek piksel zaten yeterli: model uydurmasın
+    if s<=1.5 or ayrinti<=0:return np.clip(duz,0,1)                # gerçek piksel zaten yeterli: model uydurmasın
     import ncnn;g=min(1,max(uzun/4,2560)/max(H,Wd))
     if g<1:u=cv2.resize(u,None,fx=g,fy=g,interpolation=cv2.INTER_AREA)
     u=np.clip(u,0,1);h,w=u.shape[:2];kok=tempfile.gettempdir();kls=f"{kok}/buyut_{hashlib.md5(u.tobytes()+f'{model},{kare},{pay},v2'.encode()).hexdigest()[:12]}";os.makedirs(kls,exist_ok=True)
